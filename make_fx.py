@@ -80,17 +80,10 @@ def make_wood_chip(path, w=12, h=10):
 
 
 def make_scenery_fore(path, w=1920, h=1080):
-    LEFT_X = 300
-    RIGHT_X = 1620
-    PILLAR_W = 150
-    FADE_W = 60
-    PILLAR_ALPHA = 200
-    PILLAR_NY_END = 0.34
-    PILLAR_FADE_START = 0.26
     CHAIN_ALPHA = 255
-    CHAIN_L_X = 275
-    CHAIN_R_X = 1645
-    CHAIN_NY_END = 0.30
+    CHAIN_L_X = 36
+    CHAIN_R_X = 1884
+    CHAIN_NY_END = 0.22
     RING_H = 36
     RING_W = 22
     RING_GAP = -6
@@ -105,22 +98,6 @@ def make_scenery_fore(path, w=1920, h=1080):
         row = []
         for x in range(w):
             a = 0
-            # left pillar
-            if x < LEFT_X and ny < PILLAR_NY_END:
-                inner_dist = LEFT_X - x
-                base_a = int(PILLAR_ALPHA * min(inner_dist, FADE_W) / FADE_W)
-                if ny >= PILLAR_FADE_START:
-                    tv = (ny - PILLAR_FADE_START) / (PILLAR_NY_END - PILLAR_FADE_START)
-                    base_a = int(base_a * (1.0 - tv))
-                a = max(a, base_a)
-            # right pillar
-            if x > RIGHT_X and ny < PILLAR_NY_END:
-                inner_dist = x - RIGHT_X
-                base_a = int(PILLAR_ALPHA * min(inner_dist, FADE_W) / FADE_W)
-                if ny >= PILLAR_FADE_START:
-                    tv = (ny - PILLAR_FADE_START) / (PILLAR_NY_END - PILLAR_FADE_START)
-                    base_a = int(base_a * (1.0 - tv))
-                a = max(a, base_a)
             # chains (hollow overlapping rings)
             if ny <= CHAIN_NY_END:
                 rx = RING_W / 2.0
