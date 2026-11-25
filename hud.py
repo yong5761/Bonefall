@@ -10,17 +10,17 @@ _INTRO_TIME = 1.6
 _SLOT_ANIM_TIME = 0.12
 _LEVER_BOUNCE_TIME = 0.25
 
-_SLOT_XS = (200, 265, 330)
+_SLOT_XS = (205, 285, 365)
 _SLOT_Y = 1000
 _ICON_W, _ICON_H = 72, 102
-_SCALE_NORMAL = 0.45
-_SCALE_SEL = 0.52
-_SCALE_BOUNCE_START = 0.62
+_SCALE_NORMAL = 0.60
+_SCALE_SEL = 0.72
+_SCALE_BOUNCE_START = 0.85
 
 _LEV_SRC_W, _LEV_SRC_H = 48, 64
-_SCALE_LEV = 0.7
+_SCALE_LEV = 1.0
 
-_GAUGE_X, _GAUGE_Y = 265, 952
+_GAUGE_X, _GAUGE_Y = 285, 952
 _GAUGE_FRAME_W, _GAUGE_FRAME_H = 176, 32
 _GAUGE_FILL_W, _GAUGE_FILL_H = 164, 20
 
@@ -117,7 +117,7 @@ def _draw_bomb_slots():
             alpha = 255
         else:
             scale = _SCALE_NORMAL
-            alpha = 110
+            alpha = 130
         w = int(_ICON_W * scale)
         h = int(_ICON_H * scale)
         if alpha < 255:
@@ -178,16 +178,16 @@ def _draw_lever():
         return
     if _lever_bounce_elapsed > 0.0:
         t = _lever_bounce_elapsed / _LEVER_BOUNCE_TIME
-        scale = _SCALE_LEV + (1.0 - _SCALE_LEV) * t
+        scale = _SCALE_LEV + (1.3 - _SCALE_LEV) * t
     else:
         scale = _SCALE_LEV
     out_w = int(_LEV_SRC_W * scale)
     out_h = int(_LEV_SRC_H * scale)
     img = sprite.load(sprite.SHEETS['lever'][0])
-    alpha = 90 if game_world.get_enemies() else 255
+    alpha = 150 if game_world.get_enemies() else 255
     pico2d.SDL_SetTextureAlphaMod(img.texture, alpha)
     img.clip_composite_draw(0, 0, _LEV_SRC_W, _LEV_SRC_H, 0, '',
-                            1080, 990, out_w, out_h)
+                            1100, 990, out_w, out_h)
     pico2d.SDL_SetTextureAlphaMod(img.texture, 255)
     if _enemies_cleared:
         light_img = sprite.load('assets/light.png')
