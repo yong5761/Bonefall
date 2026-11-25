@@ -10,6 +10,7 @@ import background
 import scenery
 import fx
 import ambient_fx
+import wall_lights
 import hud
 import sound
 import lever
@@ -37,6 +38,7 @@ def _load_stage(idx):
     background.set_stage(idx)
     sprite.set_ambient(sprite.AMBIENT_BY_BG.get(stage.get_bg_name(idx), (255, 255, 255)))
     ambient_fx.set_scene(stage.get_bg_name(idx))
+    wall_lights.set_scene(stage.get_bg_name(idx))
     sprite.set_tile_tint(sprite.TILE_TINT_BY_BG.get(stage.get_bg_name(idx)))
     bomb.remove_active()
     game_world.clear()
@@ -93,6 +95,7 @@ def finish():
     sprite.set_tile_tint(None)
     hud.finish()
     ambient_fx.clear()
+    wall_lights.clear()
     _player = None
     _prev_load_idx = -1
 
@@ -118,6 +121,7 @@ def update():
     camera.update(frame_time)
     fx.update(frame_time)
     ambient_fx.update(frame_time)
+    wall_lights.update(frame_time)
     hud.update(frame_time)
     if camera.is_hitstop():
         return
@@ -142,6 +146,7 @@ def render():
         transition.capture_begin()
     background.draw()
     ambient_fx.draw()
+    wall_lights.draw()
     game_world.draw_tiles()
     game_world.draw_levers()
     game_world.draw_switches()
