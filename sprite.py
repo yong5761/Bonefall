@@ -74,12 +74,11 @@ AMBIENT_BY_BG = {
     'background_mine.png': (232, 212, 190),
     'background_loop.png': (205, 214, 232),
 }
-TILES_BY_BG = {
-    'background_mine.png': 'assets/tiles.png',
-    'background_loop.png': 'assets/tiles_loop.png',
+TILE_TINT_BY_BG = {
+    'background_loop.png': (214, 220, 234),
 }
 _ambient = (255, 255, 255)
-_tile_sheet = 'assets/tiles.png'
+_tile_tint = None
 
 
 def set_ambient(rgb):
@@ -87,13 +86,13 @@ def set_ambient(rgb):
     _ambient = rgb
 
 
-def set_tile_sheet(path):
-    global _tile_sheet
-    _tile_sheet = path
+def set_tile_tint(rgb):
+    global _tile_tint
+    _tile_tint = rgb
 
 
-def tile_sheet():
-    return _tile_sheet
+def tile_tint():
+    return _tile_tint
 
 
 def mul_tint(tint):

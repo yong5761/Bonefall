@@ -34,7 +34,7 @@ def _load_stage(idx):
     _stage_idx = idx
     background.set_stage(idx)
     sprite.set_ambient(sprite.AMBIENT_BY_BG.get(stage.get_bg_name(idx), (255, 255, 255)))
-    sprite.set_tile_sheet(sprite.TILES_BY_BG.get(stage.get_bg_name(idx), 'assets/tiles.png'))
+    sprite.set_tile_tint(sprite.TILE_TINT_BY_BG.get(stage.get_bg_name(idx)))
     bomb.remove_active()
     game_world.clear()
     for tile in stage.build_stage(idx):
@@ -88,7 +88,7 @@ def finish():
     bomb.remove_active()
     game_world.clear()
     sprite.set_ambient((255, 255, 255))
-    sprite.set_tile_sheet('assets/tiles.png')
+    sprite.set_tile_tint(None)
     _player = None
     _hud_font = None
     _intro_font = None

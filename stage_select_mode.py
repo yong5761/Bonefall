@@ -144,7 +144,7 @@ def _draw_card(stage_idx, local_idx, cleared):
     pico2d.SDL_SetRenderDrawBlendMode(pico2d.pico2d.renderer, pico2d.SDL_BLENDMODE_NONE)
 
     tile_sz = int(160 * _MAP_SCALE * sc)
-    tile_img = sprite.load(sprite.TILES_BY_BG.get(stage.get_bg_name(i), 'assets/tiles.png'))
+    tile_img = sprite.load(sprite.SHEETS['tiles'][0])
     tiles, enemies = _stage_data[i]
     for gx, gy, ti in tiles:
         tcx = map_left + (gx + 0.5) * 160 * _MAP_SCALE * sc

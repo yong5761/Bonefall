@@ -360,12 +360,9 @@ if __name__ == '__main__':
     make_wood_chip('assets/wood_chip.png')
     make_scenery_fore('assets/scenery_fore.png')
     make_tiles('assets/tiles.png', 'assets/background_mine.png', (200, 520))
-    make_tiles('assets/tiles_loop.png', 'assets/background_loop.png', (0, 686),
-               moss_rgb=(70, 98, 80))
     print('assets/shadow.png 160x80')
     print('assets/light.png 256x256')
     print('assets/shot.png 16x16')
     print('assets/wood_chip.png 12x10')
     print('assets/scenery_fore.png 1920x1080')
     print('assets/tiles.png 1600x80')
-    print('assets/tiles_loop.png 1600x80')
