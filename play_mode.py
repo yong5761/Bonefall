@@ -23,11 +23,16 @@ _prev_ticks = 0
 _keys = None
 _intro_elapsed = 99.0
 _INTRO_TIME = 1.6
+_attempt = 1
+_prev_load_idx = -1
 
 
 def _load_stage(idx):
-    global _stage_idx, _intro_elapsed
+    global _stage_idx, _intro_elapsed, _attempt, _prev_load_idx
+    _attempt = _attempt + 1 if idx == _prev_load_idx else 1
+    _prev_load_idx = idx
     _stage_idx = idx
+    hud.on_load_stage()
     background.set_stage(idx)
     sprite.set_ambient(sprite.AMBIENT_BY_BG.get(stage.get_bg_name(idx), (255, 255, 255)))
     sprite.set_tile_tint(sprite.TILE_TINT_BY_BG.get(stage.get_bg_name(idx)))
@@ -108,6 +113,7 @@ def update():
 
     camera.update(frame_time)
     fx.update(frame_time)
+    hud.update(frame_time)
     if camera.is_hitstop():
         return
     _player.update(frame_time, _keys)
@@ -154,7 +160,7 @@ def render():
     fx.draw_vignette()
     scenery.draw_fore()
     fx.draw_flash()
-    hud.draw(_stage_idx, _intro_elapsed)
+    hud.draw(_stage_idx, _intro_elapsed, _attempt)
     if transition.active():
         transition.capture_end()
         transition.present()

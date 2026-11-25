@@ -62,6 +62,10 @@ def _clear_active():
     _active = None
 
 
+def get_active():
+    return _active
+
+
 def remove_active():
     global _active, _reserved
     _reserved = False
