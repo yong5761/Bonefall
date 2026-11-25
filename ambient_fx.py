@@ -4,7 +4,7 @@ import pico2d
 import sprite
 import camera
 
-DUST_COUNT = 40
+DUST_COUNT = 28
 EMBER_COUNT = 14
 DRIP_COUNT = 6
 
@@ -57,8 +57,8 @@ def _init_dust():
             random.uniform(0, 1080),
             random.uniform(-12, 12),
             random.uniform(4, 16),
-            random.uniform(3, 7),
-            random.randint(35, 85),
+            random.uniform(16, 34),
+            random.randint(60, 130),
             random.uniform(0, math.pi * 2),
         ])
 
@@ -70,7 +70,7 @@ def _init_embers():
             random.uniform(0, 1920),
             random.uniform(0, 1080),
             random.uniform(40, 110),
-            random.uniform(4, 9),
+            random.uniform(12, 22),
             random.uniform(0, max_life),
             max_life,
         ])
@@ -127,7 +127,7 @@ def _update_embers(frame_time):
             d[0] = random.uniform(0, 1920)
             d[1] = random.uniform(0, 300)
             d[2] = random.uniform(40, 110)
-            d[3] = random.uniform(4, 9)
+            d[3] = random.uniform(12, 22)
             d[5] = random.uniform(3.0, 6.0)
             d[4] = 0.0
             continue
@@ -168,11 +168,11 @@ def draw():
         for d in _embers:
             t = d[4] / d[5]
             if t < 0.2:
-                alpha = int(200 * t / 0.2)
+                alpha = int(255 * t / 0.2)
             elif t > 0.6:
-                alpha = int(200 * (1.0 - t) / 0.4)
+                alpha = int(255 * (1.0 - t) / 0.4)
             else:
-                alpha = 200
+                alpha = 255
             pico2d.SDL_SetTextureAlphaMod(img.texture, max(0, min(255, alpha)))
             img.clip_composite_draw(0, 0, 256, 256, 0, '',
                                     int(d[0] + camera.ox), int(d[1] + camera.oy),
@@ -181,13 +181,13 @@ def draw():
     if _scene == 'loop':
         pico2d.SDL_SetTextureBlendMode(img.texture, pico2d.SDL_BLENDMODE_BLEND)
         pico2d.SDL_SetTextureColorMod(img.texture, *_DRIP_COLOR)
-        pico2d.SDL_SetTextureAlphaMod(img.texture, 150)
+        pico2d.SDL_SetTextureAlphaMod(img.texture, 220)
         for d in _drips:
             if d[3] > 0:
                 continue
             img.clip_composite_draw(0, 0, 256, 256, 0, '',
                                     int(d[0] + camera.ox), int(d[1] + camera.oy),
-                                    5, 5)
+                                    12, 12)
 
     pico2d.SDL_SetTextureColorMod(img.texture, 255, 255, 255)
     pico2d.SDL_SetTextureAlphaMod(img.texture, 255)
