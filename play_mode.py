@@ -9,13 +9,11 @@ import bomb
 import background
 import scenery
 import fx
-import ui
+import hud
 import sound
 import lever
 import transition
 from player import Player
-
-_FONT_PATH = 'assets/fonts/Galmuri11.ttf'
 
 start_stage = 0
 
@@ -23,8 +21,6 @@ _player = None
 _stage_idx = 0
 _prev_ticks = 0
 _keys = None
-_hud_font = None
-_intro_font = None
 _intro_elapsed = 99.0
 _INTRO_TIME = 1.6
 
@@ -73,9 +69,8 @@ def _load_stage(idx):
 
 
 def init():
-    global _player, _prev_ticks, _keys, _hud_font, _intro_font
-    _hud_font = pico2d.load_font(_FONT_PATH, 22)
-    _intro_font = pico2d.load_font(_FONT_PATH, 64)
+    global _player, _prev_ticks, _keys
+    hud.init()
     _keys = set()
     _prev_ticks = pico2d.SDL_GetTicks()
     sx, sy = stage.get_player_start(start_stage)
@@ -84,14 +79,13 @@ def init():
 
 
 def finish():
-    global _player, _hud_font, _intro_font
+    global _player
     bomb.remove_active()
     game_world.clear()
     sprite.set_ambient((255, 255, 255))
     sprite.set_tile_tint(None)
+    hud.finish()
     _player = None
-    _hud_font = None
-    _intro_font = None
 
 
 def update():
@@ -160,44 +154,11 @@ def render():
     fx.draw_vignette()
     scenery.draw_fore()
     fx.draw_flash()
-    _draw_hud()
+    hud.draw(_stage_idx, _intro_elapsed)
     if transition.active():
         transition.capture_end()
         transition.present()
     pico2d.update_canvas()
-
-
-def _draw_hud():
-    sprite.load('assets/hud_bar.png').draw(960, 1000)
-    bomb_img = sprite.load(('assets/ui_bomb_push.png',
-                            'assets/ui_bomb_pull.png',
-                            'assets/ui_bomb_ice.png')[bomb.get_type()])
-    bomb_img.draw(90, 1005)
-    sprite.load('assets/ui_icon_ring.png').draw(90, 990)
-    sprite.load('assets/ui_panel.png').draw(250, 990)
-    sprite.load('assets/ui_panel.png').draw(1830, 990)
-    color = (0xEC, 0xE8, 0xE1)
-    left = len(game_world.get_enemies())
-    if 0 < left <= 5:
-        skull = sprite.load('assets/ui_skull.png')
-        start = 250 - (left - 1) * 17
-        for i in range(left):
-            skull.draw(start + i * 34, 990, 30, 30)
-    elif left > 5:
-        ui.draw_text_outlined(_hud_font, 250, 990, f'적 {left}', color)
-    ui.draw_text_outlined(_hud_font, 1830, 990, f'STAGE {_stage_idx + 1}', color)
-    _draw_intro()
-
-
-def _draw_intro():
-    if _intro_elapsed >= _INTRO_TIME:
-        return
-    fade_start = _INTRO_TIME - 0.6
-    t = 0.0 if _intro_elapsed < fade_start else (_intro_elapsed - fade_start) / 0.6
-    base = (0xEC, 0xE8, 0xE1)
-    dark = (0x1A, 0x14, 0x11)
-    color = tuple(int(base[i] + (dark[i] - base[i]) * t) for i in range(3))
-    ui.draw_text_outlined(_intro_font, 960, 640, f'STAGE {_stage_idx + 1}', color)
 
 
 def handle_events():
