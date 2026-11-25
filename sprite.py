@@ -70,6 +70,26 @@ SHEETS = {
     'shot':              ('assets/shot.png',              1),
 }
 
+AMBIENT_BY_BG = {
+    'background_mine.png': (232, 212, 190),
+    'background_loop.png': (205, 214, 232),
+}
+_ambient = (255, 255, 255)
+
+
+def set_ambient(rgb):
+    global _ambient
+    _ambient = rgb
+
+
+def mul_tint(tint):
+    if tint is None:
+        return _ambient
+    return (_ambient[0] * tint[0] // 255,
+            _ambient[1] * tint[1] // 255,
+            _ambient[2] * tint[2] // 255)
+
+
 _cache = {}
 
 
@@ -79,13 +99,14 @@ def load(path):
     return _cache[path]
 
 
-def draw_frame(path, frame, frame_w, frame_h, x, y, flip=False, tint=None):
+def draw_frame(path, frame, frame_w, frame_h, x, y, flip=False, tint=None, ambient=True):
     img = load(path)
     left = int(frame * frame_w)
     out_w = int(frame_w * DRAW_SCALE)
     out_h = int(frame_h * DRAW_SCALE)
-    if tint is not None:
-        pico2d.SDL_SetTextureColorMod(img.texture, tint[0], tint[1], tint[2])
+    effective_tint = mul_tint(tint) if ambient else tint
+    if effective_tint is not None:
+        pico2d.SDL_SetTextureColorMod(img.texture, effective_tint[0], effective_tint[1], effective_tint[2])
     img.clip_composite_draw(left, 0, frame_w, frame_h, 0, 'h' if flip else '', x, y, out_w, out_h)
-    if tint is not None:
+    if effective_tint is not None:
         pico2d.SDL_SetTextureColorMod(img.texture, 255, 255, 255)

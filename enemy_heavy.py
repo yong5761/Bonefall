@@ -76,7 +76,7 @@ class HeavyEnemy(Enemy):
                 t = (255, 220, 160)
             else:
                 t = sprite.HEAVY_TINT
-            pico2d.SDL_SetTextureColorMod(img.texture, t[0], t[1], t[2])
+            pico2d.SDL_SetTextureColorMod(img.texture, *sprite.mul_tint(t))
             img.clip_composite_draw(
                 0, 0, sprite.PLAYER_FRAME, sprite.PLAYER_FRAME,
                 0, 'h' if self.flip else '',

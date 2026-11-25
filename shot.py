@@ -1,4 +1,5 @@
 import math
+import pico2d
 import sprite
 import camera
 import game_world
@@ -56,6 +57,8 @@ class Shot:
         path, _ = sprite.SHEETS['shot']
         img = sprite.load(path)
         out = int(16 * sprite.DRAW_SCALE)
+        pico2d.SDL_SetTextureColorMod(img.texture, *sprite.mul_tint(None))
         img.clip_composite_draw(0, 0, 16, 16, 0, '',
                                 int(self.x + camera.ox), int(self.y + camera.oy),
                                 out, out)
+        pico2d.SDL_SetTextureColorMod(img.texture, 255, 255, 255)

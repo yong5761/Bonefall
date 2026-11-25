@@ -93,7 +93,7 @@ class TurretEnemy(Enemy):
     def draw_overlay(self, draw_y, shake_x=0.0):
         s = sprite.DRAW_SCALE
         base_img = sprite.load(_BASE)
-        pico2d.SDL_SetTextureColorMod(base_img.texture, *_DARK_TINT)
+        pico2d.SDL_SetTextureColorMod(base_img.texture, *sprite.mul_tint(_DARK_TINT))
         base_img.draw(
             int(self.x + camera.ox), int(draw_y + _BASE_DY),
             int(_BASE_W * s), int(_BASE_H * s))
@@ -101,7 +101,7 @@ class TurretEnemy(Enemy):
 
         barrel_img = sprite.load(_BARREL)
         tint = _TELE_TINT if self._telegraphing else _DARK_TINT
-        pico2d.SDL_SetTextureColorMod(barrel_img.texture, *tint)
+        pico2d.SDL_SetTextureColorMod(barrel_img.texture, *sprite.mul_tint(tint))
         pivot_y = draw_y + _PIVOT_DY
         off = (_BARREL_W / 2.0 - _PIVOT_SRC) * s
         cx = self.x + math.cos(self._aim_angle) * off

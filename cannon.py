@@ -1,4 +1,5 @@
 import math
+import pico2d
 import sprite
 import camera
 import sound
@@ -72,8 +73,13 @@ class Cannon:
         cx = px + off * math.cos(a)
         cy = py + off * math.sin(a)
         img = sprite.load(BARREL)
+        pico2d.SDL_SetTextureColorMod(img.texture, *sprite.mul_tint(None))
         img.clip_composite_draw(0, 0, BARREL_W, BARREL_H, a, '',
                                 int(cx + camera.ox), int(cy + camera.oy),
                                 int(BARREL_W * s), int(BARREL_H * s))
-        sprite.load(BASE).draw(int(self.x + camera.ox), int(self.y + camera.oy),
-                               int(BASE_W * s), int(BASE_H * s))
+        pico2d.SDL_SetTextureColorMod(img.texture, 255, 255, 255)
+        base_img = sprite.load(BASE)
+        pico2d.SDL_SetTextureColorMod(base_img.texture, *sprite.mul_tint(None))
+        base_img.draw(int(self.x + camera.ox), int(self.y + camera.oy),
+                      int(BASE_W * s), int(BASE_H * s))
+        pico2d.SDL_SetTextureColorMod(base_img.texture, 255, 255, 255)

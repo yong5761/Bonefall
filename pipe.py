@@ -1,4 +1,5 @@
 import math
+import pico2d
 import sprite
 import camera
 import sound
@@ -43,9 +44,11 @@ class Pipe:
         s = sprite.DRAW_SCALE
         path, frame_w = sprite.SHEETS['pipe_mouth']
         img = sprite.load(path)
+        pico2d.SDL_SetTextureColorMod(img.texture, *sprite.mul_tint(None))
         for frame_idx, x, y, ang in ((0, self.ix, self.iy, self.iangle),
                                      (1, self.ox, self.oy, self.oangle)):
             img.clip_composite_draw(frame_idx * frame_w, 0, frame_w, MOUTH_H,
                                     math.radians(ang), '',
                                     int(x + camera.ox), int(y + camera.oy),
                                     int(MOUTH_W * s), int(MOUTH_H * s))
+        pico2d.SDL_SetTextureColorMod(img.texture, 255, 255, 255)

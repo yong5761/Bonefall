@@ -224,8 +224,7 @@ class Enemy:
         return False
 
     def _tint_on(self, img, tint):
-        if tint is not None:
-            pico2d.SDL_SetTextureColorMod(img.texture, tint[0], tint[1], tint[2])
+        pico2d.SDL_SetTextureColorMod(img.texture, *sprite.mul_tint(tint))
 
     def _tint_off(self, img):
         pico2d.SDL_SetTextureColorMod(img.texture, 255, 255, 255)
@@ -262,7 +261,7 @@ class Enemy:
             path, _ = sprite.SHEETS[self._frozen_sheet]
             img = sprite.load(path)
             t = sprite.FROZEN_TINT
-            pico2d.SDL_SetTextureColorMod(img.texture, t[0], t[1], t[2])
+            pico2d.SDL_SetTextureColorMod(img.texture, *sprite.mul_tint(t))
             img.clip_composite_draw(
                 int(self.frame) * sprite.PLAYER_FRAME, 0,
                 sprite.PLAYER_FRAME, sprite.PLAYER_FRAME,
