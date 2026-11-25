@@ -84,13 +84,14 @@ def init():
 
 
 def finish():
-    global _player
+    global _player, _prev_load_idx
     bomb.remove_active()
     game_world.clear()
     sprite.set_ambient((255, 255, 255))
     sprite.set_tile_tint(None)
     hud.finish()
     _player = None
+    _prev_load_idx = -1
 
 
 def update():
