@@ -152,18 +152,18 @@ def make_scenery_fore(path, w=1920, h=1080):
     write_png(path, w, h, rows)
 
 
-def make_tiles(path):
+def make_tiles(out_path, bg_path, crop_box, moss_rgb=(90, 112, 58)):
     from PIL import Image as _Img
     TW, TH, SURF = 80, 80, 40
     TOTAL_W = TW * 20
-    SX, SY = 200, 520   # sample region in background_mine.png (320x40)
+    SX, SY = crop_box
 
     def _h(x, y, s=0):
         return (((x * 73856093) ^ (y * 19349663) ^ (s * 83492791)) >> 3) & 0x7FFFFFFF
     def _c(v): return max(0, min(255, int(v)))
     def _lp(a, b, t): return int(a + (b - a) * t)
 
-    src = _Img.open('assets/background_mine.png').convert('RGB')
+    src = _Img.open(bg_path).convert('RGB')
     sp = src.load()
 
     rows = [[0] * (TOTAL_W * 4) for _ in range(TH)]
@@ -228,7 +228,8 @@ def make_tiles(path):
             for my in range(mh):
                 r, g, b, a = getpx(fi, x, my)
                 t = 110/255.0
-                put(fi, x, my, _c(r*(1-t)+90*t), _c(g*(1-t)+112*t), _c(b*(1-t)+58*t), 255)
+                mr, mg, mb = moss_rgb
+                put(fi, x, my, _c(r*(1-t)+mr*t), _c(g*(1-t)+mg*t), _c(b*(1-t)+mb*t), 255)
 
     # ---- WOOD (4-7) ----
     for fi_off in range(4):
@@ -348,7 +349,7 @@ def make_tiles(path):
         apply_caps(fi, lc, rc)
 
     # frames 16-19: fully transparent (already zeroed)
-    write_png(path, TOTAL_W, TH, rows)
+    write_png(out_path, TOTAL_W, TH, rows)
 
 
 if __name__ == '__main__':
@@ -358,10 +359,13 @@ if __name__ == '__main__':
     make_shot('assets/shot.png')
     make_wood_chip('assets/wood_chip.png')
     make_scenery_fore('assets/scenery_fore.png')
-    make_tiles('assets/tiles.png')
+    make_tiles('assets/tiles.png', 'assets/background_mine.png', (200, 520))
+    make_tiles('assets/tiles_loop.png', 'assets/background_loop.png', (0, 686),
+               moss_rgb=(70, 98, 80))
     print('assets/shadow.png 160x80')
     print('assets/light.png 256x256')
     print('assets/shot.png 16x16')
     print('assets/wood_chip.png 12x10')
     print('assets/scenery_fore.png 1920x1080')
     print('assets/tiles.png 1600x80')
+    print('assets/tiles_loop.png 1600x80')

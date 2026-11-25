@@ -77,11 +77,11 @@ class Tile:
             step = int(self._break_elapsed / sprite.WEAK_BREAK_TIME * 4)
             frame_idx = 8 + min(step, 3)
             shake_x = 2 * math.sin(self._break_elapsed * 40.0)
-            sprite.draw_frame(TILE_SHEET, frame_idx, TILE_SRC, TILE_SRC,
+            sprite.draw_frame(sprite.tile_sheet(), frame_idx, TILE_SRC, TILE_SRC,
                               self.cx + camera.ox + shake_x, self.cy + camera.oy,
                               ambient=False)
         else:
-            sprite.draw_frame(TILE_SHEET, self.tile_index, TILE_SRC, TILE_SRC,
+            sprite.draw_frame(sprite.tile_sheet(), self.tile_index, TILE_SRC, TILE_SRC,
                               self.cx + camera.ox, self.cy + camera.oy,
                               ambient=False)
 
@@ -242,7 +242,7 @@ class MovingTile(Tile):
             else:
                 frame_idx = 17
             tile_cx = self.left_x + (i + 0.5) * sz
-            sprite.draw_frame(TILE_SHEET, frame_idx, TILE_SRC, TILE_SRC,
+            sprite.draw_frame(sprite.tile_sheet(), frame_idx, TILE_SRC, TILE_SRC,
                                tile_cx + camera.ox, self.cy + camera.oy,
                                ambient=False)
 
@@ -321,6 +321,6 @@ class CircleTile(Tile):
             else:
                 frame_idx = 17
             tile_cx = self.left_x + (i + 0.5) * sz
-            sprite.draw_frame(TILE_SHEET, frame_idx, TILE_SRC, TILE_SRC,
+            sprite.draw_frame(sprite.tile_sheet(), frame_idx, TILE_SRC, TILE_SRC,
                               tile_cx + camera.ox, self.cy + camera.oy,
                               ambient=False)
