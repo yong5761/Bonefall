@@ -55,14 +55,15 @@ def trigger_flash():
     _flash_duration = sprite.FLASH_TIME
 
 
-def trigger_wood_chips(x, y, half_w):
-    for _ in range(14):
+def trigger_wood_chips(x, y, half_w, count):
+    for _ in range(count):
         px = x + random.uniform(-half_w, half_w)
-        vx = random.uniform(-200.0, 200.0)
-        vy = random.uniform(100.0, 400.0)
+        py = y + random.uniform(-24.0, 0.0)
+        vx = random.uniform(-80.0, 80.0)
+        vy = random.uniform(-40.0, 120.0)
         angle = random.uniform(0.0, math.pi * 2.0)
-        spin = random.uniform(-8.0, 8.0)
-        _chips.append([float(px), float(y), vx, vy, angle, spin, 0.0])
+        spin = random.uniform(-4.0, 4.0)
+        _chips.append([float(px), float(py), vx, vy, angle, spin, 0.0])
 
 
 def trigger_debris(x, y):
@@ -326,8 +327,8 @@ def draw_debris():
 
 def draw_wood_chips():
     img = sprite.load(_CHIP_PATH)
-    out_w = int(12 * sprite.DRAW_SCALE)
-    out_h = int(10 * sprite.DRAW_SCALE)
+    out_w = int(12 * 1.3)
+    out_h = int(10 * 1.3)
     for d in _chips:
         x, y, vx, vy, angle, spin, elapsed = d
         t = elapsed - _CHIP_FADE_START

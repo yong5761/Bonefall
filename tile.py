@@ -40,9 +40,9 @@ class Tile:
             step = min(int(self._break_elapsed / sprite.WEAK_BREAK_TIME * 4), 3)
             if step > self._prev_step:
                 self._prev_step = step
-                fx.trigger_wood_chips(self.cx, self.surface_y, half_tile_w)
+                fx.trigger_wood_chips(self.cx, self.surface_y, half_tile_w, 3)
             if self._break_elapsed >= sprite.WEAK_BREAK_TIME:
-                fx.trigger_wood_chips(self.cx, self.surface_y, half_tile_w)
+                fx.trigger_wood_chips(self.cx, self.surface_y, half_tile_w, 8)
                 camera.shake(6.0, 0.18, 0.0, 1.0)
                 game_world.remove(self)
             return
@@ -52,7 +52,7 @@ class Tile:
             self._prev_step = 0
             sound.play('ice_break')
             camera.shake(4.0, 0.15, 0.0, 1.0)
-            fx.trigger_wood_chips(self.cx, self.surface_y, half_tile_w)
+            fx.trigger_wood_chips(self.cx, self.surface_y, half_tile_w, 5)
 
     def _has_occupant(self):
         from enemy import COLLAPSE
