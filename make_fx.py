@@ -348,7 +348,16 @@ def make_tiles(out_path, bg_path, crop_box, moss_rgb=(90, 112, 58)):
                 if int(cy2) >= SURF: break
         apply_caps(fi, lc, rc)
 
-    # frames 16-19: fully transparent (already zeroed)
+    # frames 16-19: restore from tiles_mech_src.png
+    mech_path = os.path.join(os.path.dirname(out_path), 'tiles_mech_src.png')
+    mech = _Img.open(mech_path).convert('RGBA')
+    mech_px = mech.load()
+    for y in range(TH):
+        for x in range(320):
+            r, g, b, a = mech_px[x, y]
+            p = (1280 + x) * 4
+            rows[y][p] = r; rows[y][p+1] = g
+            rows[y][p+2] = b; rows[y][p+3] = a
     write_png(out_path, TOTAL_W, TH, rows)
 
 
