@@ -268,12 +268,16 @@ def make_tiles(path):
                         put(fi, gx, gy+t2, _c(r*0.70), _c(g*0.70), _c(b*0.70), a)
         apply_caps(fi, lc, rc)
 
-    # ---- CRUMBLE (8-11) ----
-    def _crack(fi, x0, y0, dx, dy, length):
-        cx2, cy2 = float(x0), float(y0)
-        for _ in range(length):
-            put(fi, int(cx2), int(cy2), 0x2A, 0x1C, 0x10, 255)
-            cx2 += dx; cy2 += dy
+    # ---- CRUMBLE (8-11): horizontal cracks only ----
+    def _hcrack(fi, y0, thick=4):
+        taper_w = TW // 5
+        for x in range(TW):
+            edge_dist = min(x, TW - 1 - x)
+            taper_t = min(edge_dist / taper_w, 1.0) if taper_w > 0 else 1.0
+            cur_thick = max(1, int(thick * taper_t))
+            offset = (thick - cur_thick) // 2
+            for dy in range(cur_thick):
+                put(fi, x, y0 + offset + dy, 0x2A, 0x1C, 0x10, 255)
 
     for stage in range(4):
         fi = 8 + stage
@@ -282,22 +286,22 @@ def make_tiles(path):
             for x in range(TW):
                 r, g, b, a = getpx(fi_src, x, y)
                 put(fi, x, y, r, g, b, a)
-        if stage >= 0: _crack(fi, 20, 2, 0.6, 1.2, 18)
-        if stage >= 1:
-            _crack(fi, 50, 3, -0.4, 1.0, 20)
-            _crack(fi, 35, 8, 1.0, 0.3, 15)
-        if stage >= 2:
-            for y in range(TH):
+        if stage == 0:
+            _hcrack(fi, 15, thick=3)
+        elif stage == 1:
+            _hcrack(fi, 10, thick=3)
+            _hcrack(fi, 24, thick=4)
+        elif stage == 2:
+            # bottom plank removed: straight cut at y=SURF//2, underside preserved
+            _hcrack(fi, 10, thick=3)
+            for y in range(SURF // 2, SURF):
                 for x in range(TW):
-                    if x < 12 and y > TH-20: put(fi, x, y, 0, 0, 0, 0)
-                    if x > TW-13 and y > TH-15: put(fi, x, y, 0, 0, 0, 0)
-                    if x < 8 and y < 12: put(fi, x, y, 0, 0, 0, 0)
-        if stage >= 3:
-            for y in range(TH):
+                    put(fi, x, y, 0, 0, 0, 0)
+        elif stage == 3:
+            # only top plank remains: straight cut at y=SURF//3
+            for y in range(SURF // 3, TH):
                 for x in range(TW):
-                    if x > TW//2+10 and y > SURF-5: put(fi, x, y, 0, 0, 0, 0)
-                    if x < 20 and y > SURF+10: put(fi, x, y, 0, 0, 0, 0)
-                    if y > SURF+25: put(fi, x, y, 0, 0, 0, 0)
+                    put(fi, x, y, 0, 0, 0, 0)
 
     # ---- ICE (12-15) ----
     for fi_off in range(4):
