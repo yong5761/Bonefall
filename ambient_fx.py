@@ -77,11 +77,11 @@ def _init_embers():
 
 
 def _make_drip_xs():
+    slot = (1680 - 240) / DRIP_COUNT          # 240
     xs = []
-    while len(xs) < DRIP_COUNT:
-        x = random.randint(240, 1680)
-        if all(abs(x - px) >= 200 for px in xs):
-            xs.append(x)
+    for i in range(DRIP_COUNT):
+        center = 240 + slot * (i + 0.5)
+        xs.append(int(center + random.uniform(-20, 20)))
     return xs
 
 
