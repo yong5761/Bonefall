@@ -60,6 +60,25 @@ def make_shot(path, w=16, h=16):
     write_png(path, w, h, rows)
 
 
+def make_wood_chip(path, w=12, h=10):
+    clip_tbl = {0: 2, 1: 1, h - 2: 1, h - 1: 2}
+    rows = []
+    for y in range(h):
+        row = []
+        clip = clip_tbl.get(y, 0)
+        for x in range(w):
+            if x < clip or x >= w - clip:
+                row += [0, 0, 0, 0]
+            elif y < 2:
+                row += [0x96, 0x74, 0x4A, 255]
+            elif y >= h - 2:
+                row += [0x3E, 0x2C, 0x1C, 255]
+            else:
+                row += [0x7A, 0x5A, 0x38, 255]
+        rows.append(row)
+    write_png(path, w, h, rows)
+
+
 def make_scenery_fore(path, w=1920, h=1080):
     LEFT_X = 300
     RIGHT_X = 1620
@@ -333,10 +352,12 @@ if __name__ == '__main__':
     make_shadow('assets/shadow.png')
     make_light('assets/light.png')
     make_shot('assets/shot.png')
+    make_wood_chip('assets/wood_chip.png')
     make_scenery_fore('assets/scenery_fore.png')
     make_tiles('assets/tiles.png')
     print('assets/shadow.png 160x80')
     print('assets/light.png 256x256')
     print('assets/shot.png 16x16')
+    print('assets/wood_chip.png 12x10')
     print('assets/scenery_fore.png 1920x1080')
     print('assets/tiles.png 1600x80')

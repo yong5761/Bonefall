@@ -7,6 +7,10 @@ import game_world
 
 _SHADOW_PATH = 'assets/shadow.png'
 _LIGHT_PATH = 'assets/light.png'
+_CHIP_PATH = 'assets/wood_chip.png'
+
+_CHIP_LIFETIME = 1.2
+_CHIP_FADE_START = 0.9
 
 _PLAYER_FOOT_HW = int(sprite.FOOT_HALF_W_SRC * sprite.DRAW_SCALE)
 _BASE_SHADOW_W = _PLAYER_FOOT_HW * 2 * 2.2
@@ -31,6 +35,7 @@ _player_airborne = False
 _player_prev_vy = 0.0
 
 _debris = []
+_chips = []
 
 
 def clear_particles():
@@ -38,6 +43,7 @@ def clear_particles():
     _afterimages.clear()
     _dust.clear()
     _debris.clear()
+    _chips.clear()
     _afterimage_timer = 0.0
     _player_airborne = False
     _player_prev_vy = 0.0
@@ -47,6 +53,16 @@ def trigger_flash():
     global _flash_elapsed, _flash_duration
     _flash_elapsed = 0.0
     _flash_duration = sprite.FLASH_TIME
+
+
+def trigger_wood_chips(x, y, half_w):
+    for _ in range(14):
+        px = x + random.uniform(-half_w, half_w)
+        vx = random.uniform(-200.0, 200.0)
+        vy = random.uniform(100.0, 400.0)
+        angle = random.uniform(0.0, math.pi * 2.0)
+        spin = random.uniform(-8.0, 8.0)
+        _chips.append([float(px), float(y), vx, vy, angle, spin, 0.0])
 
 
 def trigger_debris(x, y):
@@ -115,6 +131,14 @@ def update(frame_time):
         d[1] += d[3] * frame_time
         d[4] += frame_time
     _debris[:] = [d for d in _debris if d[4] < _DEBRIS_LIFETIME]
+
+    for d in _chips:
+        d[3] += -1800.0 * frame_time
+        d[0] += d[2] * frame_time
+        d[1] += d[3] * frame_time
+        d[4] += d[5] * frame_time
+        d[6] += frame_time
+    _chips[:] = [d for d in _chips if d[6] < _CHIP_LIFETIME and d[1] >= -40.0]
 
 
 def _find_surface(entity_x, entity_y, search_hw):
@@ -297,6 +321,23 @@ def draw_debris():
                                 int(x + camera.ox), int(y + camera.oy),
                                 size, size)
         pico2d.SDL_SetTextureBlendMode(img.texture, pico2d.SDL_BLENDMODE_BLEND)
+        pico2d.SDL_SetTextureAlphaMod(img.texture, 255)
+
+
+def draw_wood_chips():
+    img = sprite.load(_CHIP_PATH)
+    out_w = int(12 * sprite.DRAW_SCALE)
+    out_h = int(10 * sprite.DRAW_SCALE)
+    for d in _chips:
+        x, y, vx, vy, angle, spin, elapsed = d
+        t = elapsed - _CHIP_FADE_START
+        alpha = int(255 * max(0.0, 1.0 - t / 0.3)) if t > 0.0 else 255
+        if alpha <= 0:
+            continue
+        pico2d.SDL_SetTextureAlphaMod(img.texture, alpha)
+        img.clip_composite_draw(0, 0, 12, 10, angle, '',
+                                int(x + camera.ox), int(y + camera.oy),
+                                out_w, out_h)
         pico2d.SDL_SetTextureAlphaMod(img.texture, 255)
 
 

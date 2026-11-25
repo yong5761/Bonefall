@@ -148,6 +148,7 @@ def render():
     _player.draw()
     game_world.draw_explosions()
     fx.draw_debris()
+    fx.draw_wood_chips()
     fx.draw_explosion_lights()
     fx.draw_lever_lights()
     fx.draw_switch_lights()

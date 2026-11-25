@@ -3,6 +3,8 @@ import pico2d
 import game_world
 import sprite
 import camera
+import fx
+import sound
 
 TILE_SHEET = 'assets/tiles.png'
 TILE_SRC = 80
@@ -27,17 +29,30 @@ class Tile:
         self.is_ice = tile_index in (12, 13, 14, 15)
         self._breaking = False
         self._break_elapsed = 0.0
+        self._prev_step = 0
 
     def update(self, frame_time):
         if not self.is_weak:
             return
         if self._breaking:
             self._break_elapsed += frame_time
+            half_tile_w = _sz() // 2
+            step = min(int(self._break_elapsed / sprite.WEAK_BREAK_TIME * 4), 3)
+            if step > self._prev_step:
+                self._prev_step = step
+                fx.trigger_wood_chips(self.cx, self.surface_y, half_tile_w)
             if self._break_elapsed >= sprite.WEAK_BREAK_TIME:
+                fx.trigger_wood_chips(self.cx, self.surface_y, half_tile_w)
+                camera.shake(6.0, 0.18, 0.0, 1.0)
                 game_world.remove(self)
             return
         if self._has_occupant():
+            half_tile_w = _sz() // 2
             self._breaking = True
+            self._prev_step = 0
+            sound.play('ice_break')
+            camera.shake(4.0, 0.15, 0.0, 1.0)
+            fx.trigger_wood_chips(self.cx, self.surface_y, half_tile_w)
 
     def _has_occupant(self):
         from enemy import COLLAPSE
@@ -61,8 +76,9 @@ class Tile:
         if self._breaking:
             step = int(self._break_elapsed / sprite.WEAK_BREAK_TIME * 4)
             frame_idx = 8 + min(step, 3)
+            shake_x = 2 * math.sin(self._break_elapsed * 40.0)
             sprite.draw_frame(TILE_SHEET, frame_idx, TILE_SRC, TILE_SRC,
-                              self.cx + camera.ox, self.cy + camera.oy)
+                              self.cx + camera.ox + shake_x, self.cy + camera.oy)
         else:
             sprite.draw_frame(TILE_SHEET, self.tile_index, TILE_SRC, TILE_SRC,
                               self.cx + camera.ox, self.cy + camera.oy)
