@@ -292,9 +292,9 @@ def make_tiles(path):
             _hcrack(fi, 10, thick=3)
             _hcrack(fi, 24, thick=4)
         elif stage == 2:
-            # bottom plank removed: straight cut at y=SURF//2, underside preserved
+            # bottom plank removed: straight cut at y=SURF//2
             _hcrack(fi, 10, thick=3)
-            for y in range(SURF // 2, SURF):
+            for y in range(SURF // 2, TH):
                 for x in range(TW):
                     put(fi, x, y, 0, 0, 0, 0)
         elif stage == 3:
