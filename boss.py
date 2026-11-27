@@ -7,8 +7,9 @@ import game_world
 import sound
 from enemy import (Enemy, WALK, COLLAPSE, FALL,
                    ENEMY_WALK_SPEED, GRAVITY,
-                   FALL_DURATION, FALL_SCALE_START, FALL_SCALE_END,
-                   COLLAPSE_TIME, WARNING_TIME, COLLAPSE_FPS)
+                   FALL_DURATION, COLLAPSE_FPS)
+
+_LIGHT_PATH = 'assets/light.png'
 
 TELL     = 10
 CHARGE   = 11
@@ -20,9 +21,6 @@ DROP_IN  = 15
 _ATK_CHARGE = 0
 _ATK_SLAM   = 1
 _ATK_BONE   = 2
-
-_SHADOW_PATH = 'assets/shadow.png'
-_LIGHT_PATH  = 'assets/light.png'
 
 _P_HALF_H  = int(sprite.PLAYER_FRAME * sprite.DRAW_SCALE) // 2
 _P_FOOT_HW = int(sprite.FOOT_HALF_W_SRC * sprite.DRAW_SCALE)
@@ -435,141 +433,20 @@ class Boss(Enemy):
         dy    = p.y - self.y
         loft  = sprite.BOSS_BONE_SPEED / 3.0
         base  = math.atan2(dy + loft, dx)
+        import boss_draw
         from shot import Shot
-        fire_y = self.y + self.half_h * 0.3
+        fire_x, fire_y = boss_draw.rider_head(self)
         if self._lives <= 1:
             for off in (-math.radians(10), 0.0, math.radians(10)):
-                game_world.add(Shot(self.x, fire_y, base + off,
+                game_world.add(Shot(fire_x, fire_y, base + off,
                                     speed=sprite.BOSS_BONE_SPEED,
                                     gravity=sprite.BOSS_BONE_GRAVITY))
         else:
-            game_world.add(Shot(self.x, fire_y, base,
+            game_world.add(Shot(fire_x, fire_y, base,
                                 speed=sprite.BOSS_BONE_SPEED,
                                 gravity=sprite.BOSS_BONE_GRAVITY))
         sound.play('throw')
 
     # ---------------------------------------------------------------- draw
     def draw(self):
-        if self.state == GONE:
-            return
-        out    = int(sprite.PLAYER_FRAME * sprite.DRAW_SCALE * self.DRAW_SCALE_MULT)
-        draw_y = self.y + camera.oy - sprite.FOOT_MARGIN * sprite.DRAW_SCALE
-        draw_x = int(self.x + camera.ox)
-        flip_s = 'h' if self.flip else ''
-
-        tint = (255, 240, 200) if self._guard_flash_t < sprite.FLASH_TIME else sprite.BOSS_BODY_TINT
-
-        if self.state == FALL:
-            path, _ = sprite.SHEETS['enemy_fall']
-            img = sprite.load(path)
-            pico2d.SDL_SetTextureColorMod(img.texture, *sprite.mul_tint(tint))
-            if self._below_threshold:
-                tt    = min(self._fade_elapsed / FALL_DURATION, 1.0)
-                scale = FALL_SCALE_START + (FALL_SCALE_END - FALL_SCALE_START) * tt
-                fw    = int(sprite.PLAYER_FRAME * sprite.DRAW_SCALE * scale * self.DRAW_SCALE_MULT)
-                img.clip_composite_draw(
-                    int(self.frame) * sprite.PLAYER_FRAME, 0,
-                    sprite.PLAYER_FRAME, sprite.PLAYER_FRAME,
-                    0, flip_s, draw_x, int(draw_y), fw, fw)
-            else:
-                img.clip_composite_draw(
-                    int(self.frame) * sprite.PLAYER_FRAME, 0,
-                    sprite.PLAYER_FRAME, sprite.PLAYER_FRAME,
-                    0, flip_s, draw_x, int(draw_y), out, out)
-            pico2d.SDL_SetTextureColorMod(img.texture, 255, 255, 255)
-
-        elif self.state == DROP_IN:
-            path, _ = sprite.SHEETS['enemy_fall']
-            img = sprite.load(path)
-            pico2d.SDL_SetTextureColorMod(img.texture, *sprite.mul_tint(tint))
-            img.clip_composite_draw(0, 0, sprite.PLAYER_FRAME, sprite.PLAYER_FRAME,
-                0, flip_s, draw_x, int(draw_y), out, out)
-            pico2d.SDL_SetTextureColorMod(img.texture, 255, 255, 255)
-
-        elif self.state in (GROGGY, COLLAPSE):
-            path, _ = sprite.SHEETS['enemy_collapse']
-            img = sprite.load(path)
-            shake_x = 0.0
-            if self.state == COLLAPSE and not self._reviving:
-                if self._collapse_elapsed >= COLLAPSE_TIME - WARNING_TIME:
-                    shake_x = random.uniform(-2, 2) * sprite.DRAW_SCALE * self.DRAW_SCALE_MULT
-            pico2d.SDL_SetTextureColorMod(img.texture, *sprite.mul_tint(tint))
-            img.clip_composite_draw(
-                int(self.frame) * sprite.PLAYER_FRAME, 0,
-                sprite.PLAYER_FRAME, sprite.PLAYER_FRAME,
-                0, flip_s,
-                int(draw_x + shake_x), int(draw_y), out, out)
-            pico2d.SDL_SetTextureColorMod(img.texture, 255, 255, 255)
-
-        elif self.state == TELL and self._next_attack == _ATK_SLAM:
-            path, _ = sprite.SHEETS['enemy_walk']
-            img = sprite.load(path)
-            pico2d.SDL_SetTextureColorMod(img.texture, *sprite.mul_tint(tint))
-            img.clip_composite_draw(0, 0, sprite.PLAYER_FRAME, sprite.PLAYER_FRAME,
-                0, flip_s, draw_x, int(draw_y), out, int(out * 0.9))
-            pico2d.SDL_SetTextureColorMod(img.texture, 255, 255, 255)
-
-        elif self.state == TELL and self._next_attack == _ATK_CHARGE:
-            shake_x = int(4 * math.sin(self._tell_elapsed * 40.0))
-            path, _ = sprite.SHEETS['enemy_walk']
-            img = sprite.load(path)
-            pico2d.SDL_SetTextureColorMod(img.texture, *sprite.mul_tint(tint))
-            img.clip_composite_draw(0, 0, sprite.PLAYER_FRAME, sprite.PLAYER_FRAME,
-                0, flip_s, draw_x + shake_x, int(draw_y), out, out)
-            pico2d.SDL_SetTextureColorMod(img.texture, 255, 255, 255)
-
-        else:  # WALK, CHARGE, SLAM_AIR, TELL+bone
-            path, _ = sprite.SHEETS['enemy_walk']
-            img = sprite.load(path)
-            pico2d.SDL_SetTextureColorMod(img.texture, *sprite.mul_tint(tint))
-            img.clip_composite_draw(
-                int(self.frame) * sprite.PLAYER_FRAME, 0,
-                sprite.PLAYER_FRAME, sprite.PLAYER_FRAME,
-                0, flip_s, draw_x, int(draw_y), out, out)
-            pico2d.SDL_SetTextureColorMod(img.texture, 255, 255, 255)
-
-        self.draw_overlay(draw_y)
-
-    def draw_overlay(self, draw_y, shake_x=0.0):
-        if self.state in (GROGGY, GONE):
-            return
-        # 눈 빛
-        alpha  = 230 if self.state == TELL else 140
-        eye_dx = 34 if not self.flip else -34
-        img    = sprite.load(_LIGHT_PATH)
-        pico2d.SDL_SetTextureBlendMode(img.texture, pico2d.SDL_BLENDMODE_ADD)
-        pico2d.SDL_SetTextureColorMod(img.texture, 255, 60, 40)
-        pico2d.SDL_SetTextureAlphaMod(img.texture, alpha)
-        img.clip_composite_draw(0, 0, 256, 256, 0, '',
-                                int(self.x + camera.ox + eye_dx),
-                                int(draw_y + 120),
-                                70, 70)
-        pico2d.SDL_SetTextureColorMod(img.texture, 255, 255, 255)
-        pico2d.SDL_SetTextureAlphaMod(img.texture, 255)
-        pico2d.SDL_SetTextureBlendMode(img.texture, pico2d.SDL_BLENDMODE_BLEND)
-        if self.state == DROP_IN:
-            self._draw_drop_shadow()
-
-    def _draw_drop_shadow(self):
-        feet_y  = self.y - self.half_h
-        surface = None
-        for tile in game_world.get_tiles():
-            if self.x + self.half_w * 0.5 <= tile.left_x:
-                continue
-            if self.x - self.half_w * 0.5 >= tile.right_x:
-                continue
-            if tile.surface_y < feet_y:
-                if surface is None or tile.surface_y > surface:
-                    surface = tile.surface_y
-        if surface is None:
-            return
-        dist     = max(1.0, feet_y - surface)
-        max_dist = max(1.0, 1180.0 - surface)
-        t        = 1.0 - min(dist / max_dist, 1.0)
-        size     = int(60 + 220 * t)
-        alpha    = max(0, min(255, int(220 * (t + 0.1))))
-        img = sprite.load(_SHADOW_PATH)
-        pico2d.SDL_SetTextureAlphaMod(img.texture, alpha)
-        img.draw(int(self.x + camera.ox), int(surface + camera.oy + 10),
-                 size, size // 3)
-        pico2d.SDL_SetTextureAlphaMod(img.texture, 255)
+        import boss_draw; boss_draw.draw(self)
