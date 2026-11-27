@@ -132,14 +132,12 @@ def _update_dust(frame_time):
     for d in _dust:
         d[0] += d[2] * frame_time + math.sin(d[6] + _time * 0.7) * 6 * frame_time
         d[1] += d[3] * frame_time
-        # 세로 되감기
         if d[1] > 1080 + 20:
             d[1] = -20.0
             d[0] = random.uniform(0, 1920)
         elif d[1] < -20:
             d[1] = 1100.0
             d[0] = random.uniform(0, 1920)
-        # 가로 되감기 (별개 if)
         if d[0] < -20:
             d[0] = 1940.0
         elif d[0] > 1940:

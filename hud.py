@@ -89,7 +89,6 @@ def draw(stage_idx, intro_elapsed, attempt):
     _draw_gauge()
     _draw_enemies_panel()
     _draw_lever()
-    _draw_boss_lives()
     _draw_stage_panel(stage_idx, attempt)
     _draw_intro(stage_idx, intro_elapsed)
 
@@ -165,6 +164,24 @@ def _draw_enemies_panel():
     sprite.load('assets/ui_panel.png').draw(960, 990)
     color = (0xEC, 0xE8, 0xE1)
     from boss import Boss
+    bosses = [e for e in game_world.get_enemies() if isinstance(e, Boss)]
+    if bosses:
+        boss = bosses[0]
+        lives = boss._lives
+        total = sprite.BOSS_LIVES
+        skull = sprite.load('assets/ui_skull.png')
+        start = 960 - (total - 1) * 17
+        for i in range(total):
+            if i < lives:
+                pico2d.SDL_SetTextureColorMod(skull.texture, 220, 130, 120)
+                pico2d.SDL_SetTextureAlphaMod(skull.texture, 255)
+            else:
+                pico2d.SDL_SetTextureColorMod(skull.texture, 90, 70, 65)
+                pico2d.SDL_SetTextureAlphaMod(skull.texture, 160)
+            skull.draw(start + i * 34, 990, 30, 30)
+        pico2d.SDL_SetTextureColorMod(skull.texture, 255, 255, 255)
+        pico2d.SDL_SetTextureAlphaMod(skull.texture, 255)
+        return
     left = sum(1 for e in game_world.get_enemies() if not isinstance(e, Boss))
     if 0 < left <= 5:
         skull = sprite.load('assets/ui_skull.png')
