@@ -108,9 +108,11 @@ class Boss(Enemy):
     def receive_blast(self, vx, vy):
         if self.state in (DROP_IN, GONE, FALL):
             return
-        self._revival_flip = (vx > 0)
+        speed = math.hypot(vx, vy)
+        hvx   = math.copysign(speed, vx) if abs(vx) > 1e-3 else 0.0
+        self._revival_flip = (hvx > 0)
         if self.state == GROGGY:
-            self._slide_vx       = vx
+            self._slide_vx       = hvx
             self._slide_progress = 0.0
             return
         self._guard_flash_t     = 0.0
@@ -122,12 +124,12 @@ class Boss(Enemy):
             self.state             = GROGGY
             self._groggy_elapsed   = 0.0
             self.frame             = 0.0
-            self._slide_vx         = vx * 0.5
+            self._slide_vx         = hvx * 0.5
             self._slide_progress   = 0.0
             sound.play('bone_collapse')
             camera.shake(8, 0.2, 0, 1)
         else:
-            self._guard_slide_vx   = vx * sprite.BOSS_BLAST_MULT
+            self._guard_slide_vx   = hvx * sprite.BOSS_BLAST_MULT
             self._guard_slide_prog = 0.0
 
     def freeze(self, vx):
@@ -313,7 +315,7 @@ class Boss(Enemy):
         if self._slide_vx != 0.0:
             from tile import ice_at
             mult = sprite.ICE_SLIDE_MULT if ice_at(self.x, self.y - self.half_h) else 1.0
-            self._slide_progress += frame_time / (sprite.BLAST_DECAY * mult)
+            self._slide_progress += frame_time / (sprite.BOSS_ROLL_DECAY * mult)
             ratio = max(0.0, 1.0 - self._slide_progress)
             self.x += self._slide_vx * ratio * frame_time
         if not self._on_ground():

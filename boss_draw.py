@@ -139,6 +139,9 @@ def draw(boss):
     if state not in (GROGGY, GONE, FALL):
         _draw_eye(boss, bx, by, sign)
 
+    if state not in (GONE, FALL, DROP_IN):
+        _draw_guard_pips(boss, bx, by, sign, now)
+
     _tick_smoke(boss, dt, now)
     _draw_smoke(boss)
 
@@ -223,6 +226,36 @@ def _draw_eye(boss, bx, by, sign):
     pico2d.SDL_SetTextureColorMod(img.texture, 255, 60, 40)
     pico2d.SDL_SetTextureAlphaMod(img.texture, alpha)
     img.clip_composite_draw(0, 0, 256, 256, 0, '', ex, ey, 70, 70)
+    pico2d.SDL_SetTextureColorMod(img.texture, 255, 255, 255)
+    pico2d.SDL_SetTextureAlphaMod(img.texture, 255)
+    pico2d.SDL_SetTextureBlendMode(img.texture, pico2d.SDL_BLENDMODE_BLEND)
+
+
+def _draw_guard_pips(boss, bx, by, sign, now_ms):
+    """조종사 머리 위 가드 게이지 점 3개."""
+    rx     = bx + sign * RIDER_OFFSET[0]
+    ry     = by + RIDER_OFFSET[1]
+    base_x = int(rx)
+    base_y = int(ry + 120)
+    total  = sprite.BOSS_GUARD_HITS
+    filled = boss._guard_count
+    state  = boss.state
+    img    = sprite.load(_LIGHT_PATH)
+    pico2d.SDL_SetTextureBlendMode(img.texture, pico2d.SDL_BLENDMODE_ADD)
+    for i in range(total):
+        px = base_x + (i - 1) * 26   # 가운데 정렬 (3개)
+        if state == GROGGY:
+            t     = (now_ms / 1000.0) % 0.3 / 0.3
+            alpha = 240 if t < 0.5 else 60
+            pico2d.SDL_SetTextureColorMod(img.texture, 255, 80, 60)
+            pico2d.SDL_SetTextureAlphaMod(img.texture, alpha)
+        elif i < filled:
+            pico2d.SDL_SetTextureColorMod(img.texture, 255, 200, 80)
+            pico2d.SDL_SetTextureAlphaMod(img.texture, 240)
+        else:
+            pico2d.SDL_SetTextureColorMod(img.texture, 120, 90, 60)
+            pico2d.SDL_SetTextureAlphaMod(img.texture, 110)
+        img.clip_composite_draw(0, 0, 256, 256, 0, '', px, base_y, 22, 22)
     pico2d.SDL_SetTextureColorMod(img.texture, 255, 255, 255)
     pico2d.SDL_SetTextureAlphaMod(img.texture, 255)
     pico2d.SDL_SetTextureBlendMode(img.texture, pico2d.SDL_BLENDMODE_BLEND)
