@@ -44,6 +44,8 @@ class Tile:
             if self._break_elapsed >= sprite.WEAK_BREAK_TIME:
                 fx.trigger_wood_chips(self.cx, self.surface_y, half_tile_w, 8)
                 camera.shake(6.0, 0.18, 0.0, 1.0)
+                fx.trigger_falling_tile(self.cx, self.cy - 6.0, sprite.tile_tint())
+                fx.trigger_dust_puff(self.cx, self.surface_y, _sz() // 2)
                 game_world.remove(self)
             return
         if self._has_occupant():
@@ -77,8 +79,9 @@ class Tile:
             step = int(self._break_elapsed / sprite.WEAK_BREAK_TIME * 4)
             frame_idx = 8 + min(step, 3)
             shake_x = 2 * math.sin(self._break_elapsed * 40.0)
+            sag = 6.0 * min(self._break_elapsed / sprite.WEAK_BREAK_TIME, 1.0)
             sprite.draw_frame(TILE_SHEET, frame_idx, TILE_SRC, TILE_SRC,
-                              self.cx + camera.ox + shake_x, self.cy + camera.oy,
+                              self.cx + camera.ox + shake_x, self.cy + camera.oy - sag,
                               ambient=False, tint=sprite.tile_tint())
         else:
             sprite.draw_frame(TILE_SHEET, self.tile_index, TILE_SRC, TILE_SRC,

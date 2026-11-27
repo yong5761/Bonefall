@@ -8,9 +8,12 @@ import game_world
 _SHADOW_PATH = 'assets/shadow.png'
 _LIGHT_PATH = 'assets/light.png'
 _CHIP_PATH = 'assets/wood_chip.png'
+_TILE_SHEET = 'assets/tiles.png'
 
 _CHIP_LIFETIME = 1.2
 _CHIP_FADE_START = 0.9
+_FALLING_TILE_LIFETIME = 0.7
+_FALLING_TILE_FADE = 0.25
 
 _PLAYER_FOOT_HW = int(sprite.FOOT_HALF_W_SRC * sprite.DRAW_SCALE)
 _BASE_SHADOW_W = _PLAYER_FOOT_HW * 2 * 2.2
@@ -36,6 +39,7 @@ _player_prev_vy = 0.0
 
 _debris = []
 _chips = []
+_falling_tiles = []
 
 
 def clear_particles():
@@ -44,6 +48,7 @@ def clear_particles():
     _dust.clear()
     _debris.clear()
     _chips.clear()
+    _falling_tiles.clear()
     _afterimage_timer = 0.0
     _player_airborne = False
     _player_prev_vy = 0.0
@@ -76,6 +81,21 @@ def trigger_debris(x, y):
                         0.0])
 
 
+def trigger_falling_tile(x, y, tint):
+    # [x, y, vy, angle, spin, elapsed, tint]
+    _falling_tiles.append([float(x), float(y), 0.0, 0.0,
+                           random.uniform(-1.2, 1.2), 0.0, tint])
+
+
+def trigger_dust_puff(x, y, half_w):
+    for _ in range(10):
+        px = x + random.uniform(-half_w, half_w)
+        offset = px - x
+        vx = (offset / half_w * 220.0 if half_w > 0 else 0.0) + random.uniform(-40.0, 40.0)
+        vy = random.uniform(40.0, 140.0)
+        _dust.append([float(px), float(y), vx, vy, 0.0, 1.6])
+
+
 def update(frame_time):
     global _flash_elapsed, _afterimage_timer, _player_airborne, _player_prev_vy
 
@@ -97,7 +117,8 @@ def update(frame_time):
                     feet_y,
                     random.uniform(-220.0, 220.0),
                     random.uniform(40.0, 140.0),
-                    0.0
+                    0.0,
+                    1.0
                 ])
         if curr_airborne:
             _player_prev_vy = player.vy
@@ -140,6 +161,14 @@ def update(frame_time):
         d[4] += d[5] * frame_time
         d[6] += frame_time
     _chips[:] = [d for d in _chips if d[6] < _CHIP_LIFETIME and d[1] >= -40.0]
+
+    for d in _falling_tiles:
+        d[2] += -1800.0 * frame_time
+        d[1] += d[2] * frame_time
+        d[3] += d[4] * frame_time
+        d[5] += frame_time
+    _falling_tiles[:] = [d for d in _falling_tiles
+                         if d[5] < _FALLING_TILE_LIFETIME and d[1] >= -100.0]
 
 
 def _find_surface(entity_x, entity_y, search_hw):
@@ -294,12 +323,12 @@ def draw_afterimages():
 def draw_landing_dust():
     img = sprite.load(_SHADOW_PATH)
     for d in _dust:
-        x, y, vx, vy, elapsed = d
+        x, y, vx, vy, elapsed, scale = d
         t = elapsed / _DUST_LIFETIME
         alpha = int(150.0 * (1.0 - t))
         if alpha <= 0:
             continue
-        size = int(18.0 + 16.0 * t)
+        size = int((18.0 + 16.0 * t) * scale)
         img.opacify(alpha / 255.0)
         img.clip_composite_draw(0, 0, 160, 80, 0, '',
                                 int(x + camera.ox), int(y + camera.oy),
@@ -322,6 +351,27 @@ def draw_debris():
                                 int(x + camera.ox), int(y + camera.oy),
                                 size, size)
         pico2d.SDL_SetTextureBlendMode(img.texture, pico2d.SDL_BLENDMODE_BLEND)
+        pico2d.SDL_SetTextureAlphaMod(img.texture, 255)
+
+
+def draw_falling_tiles():
+    img = sprite.load(_TILE_SHEET)
+    out_sz = int(80 * sprite.DRAW_SCALE)
+    for d in _falling_tiles:
+        x, y, vy, angle, spin, elapsed, tint = d
+        remaining = _FALLING_TILE_LIFETIME - elapsed
+        if remaining <= _FALLING_TILE_FADE:
+            alpha = int(255 * remaining / _FALLING_TILE_FADE)
+        else:
+            alpha = 255
+        alpha = max(0, min(255, alpha))
+        if tint:
+            pico2d.SDL_SetTextureColorMod(img.texture, tint[0], tint[1], tint[2])
+        pico2d.SDL_SetTextureAlphaMod(img.texture, alpha)
+        img.clip_composite_draw(880, 0, 80, 80, angle, '',
+                                int(x + camera.ox), int(y + camera.oy),
+                                out_sz, out_sz)
+        pico2d.SDL_SetTextureColorMod(img.texture, 255, 255, 255)
         pico2d.SDL_SetTextureAlphaMod(img.texture, 255)
 
 
