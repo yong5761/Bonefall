@@ -345,7 +345,7 @@ if __name__ == '__main__':
     make_shot('assets/shot.png')
     make_wood_chip('assets/wood_chip.png')
     make_scenery_fore('assets/scenery_fore.png')
-    make_tiles('assets/tiles.png', 'assets/background_mine.png', (630, 539))
+    make_tiles('assets/tiles.png', 'assets/background_mine.png', (160, 880))
     print('assets/shadow.png 160x80')
     print('assets/light.png 256x256')
     print('assets/shot.png 16x16')
