@@ -68,7 +68,7 @@ class Tile:
         for obj in game_world.get_enemies():
             if obj.state != COLLAPSE:
                 continue
-            feet_y = obj.y - half_h
+            feet_y = obj.y - getattr(obj, 'half_h', half_h)
             if abs(feet_y - self.surface_y) <= 4:
                 if obj.x + foot_half_w > self.left_x and obj.x - foot_half_w < self.right_x:
                     return True

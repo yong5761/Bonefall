@@ -99,11 +99,21 @@ SHEETS = {
 }
 
 AMBIENT_BY_BG = {
-    'background_mine.png': (232, 212, 190),
-    'background_loop.png': (205, 214, 232),
+    'background_mine.png':        (232, 212, 190),
+    'background_mine_deep.png':   (232, 212, 190),
+    'background_loop.png':        (205, 214, 232),
+    'background_loop_deep.png':   (205, 214, 232),
+    'background_ice.png':         (196, 214, 242),
+    'background_ice_deep.png':    (196, 214, 242),
+    'background_engine.png':      (238, 206, 184),
+    'background_engine_deep.png': (238, 206, 184),
+    'background_boss.png':        (240, 200, 176),
 }
 TILE_TINT_BY_BG = {
-    'background_loop.png': (214, 220, 234),
+    'background_loop.png':      (214, 220, 234),
+    'background_loop_deep.png': (214, 220, 234),
+    'background_ice.png':       (208, 222, 240),
+    'background_ice_deep.png':  (208, 222, 240),
 }
 _ambient = (255, 255, 255)
 _tile_tint = None
