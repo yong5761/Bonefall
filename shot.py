@@ -9,19 +9,24 @@ _TILE_SZ = int(_TILE_SRC * sprite.DRAW_SCALE)
 
 
 class Shot:
-    def __init__(self, x, y, angle_rad):
+    def __init__(self, x, y, angle_rad, speed=None, gravity=0.0):
         self.x = float(x)
         self.y = float(y)
-        self._vx = math.cos(angle_rad) * sprite.SHOT_SPEED
-        self._vy = math.sin(angle_rad) * sprite.SHOT_SPEED
+        spd = sprite.SHOT_SPEED if speed is None else speed
+        self._vx = math.cos(angle_rad) * spd
+        self._vy = math.sin(angle_rad) * spd
         self._angle = angle_rad
         self._life = 0.0
+        self._gravity = gravity
 
     def update(self, frame_time):
         self._life += frame_time
         if self._life >= sprite.SHOT_LIFE:
             game_world.remove(self)
             return
+        if self._gravity != 0.0:
+            self._vy -= self._gravity * frame_time
+            self._angle = math.atan2(self._vy, self._vx)
         self.x += self._vx * frame_time
         self.y += self._vy * frame_time
         half = sprite.SHOT_HALF
