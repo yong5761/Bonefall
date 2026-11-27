@@ -89,6 +89,7 @@ def draw(stage_idx, intro_elapsed, attempt):
     _draw_gauge()
     _draw_enemies_panel()
     _draw_lever()
+    _draw_boss_lives()
     _draw_stage_panel(stage_idx, attempt)
     _draw_intro(stage_idx, intro_elapsed)
 
@@ -163,7 +164,8 @@ def _draw_gauge():
 def _draw_enemies_panel():
     sprite.load('assets/ui_panel.png').draw(960, 990)
     color = (0xEC, 0xE8, 0xE1)
-    left = len(game_world.get_enemies())
+    from boss import Boss
+    left = sum(1 for e in game_world.get_enemies() if not isinstance(e, Boss))
     if 0 < left <= 5:
         skull = sprite.load('assets/ui_skull.png')
         start = 960 - (left - 1) * 17
@@ -171,6 +173,28 @@ def _draw_enemies_panel():
             skull.draw(start + i * 34, 990, 30, 30)
     elif left > 5:
         ui.draw_text_outlined(_hud_font, 960, 990, f'적 {left}', color)
+
+
+def _draw_boss_lives():
+    from boss import Boss
+    bosses = [e for e in game_world.get_enemies() if isinstance(e, Boss)]
+    if not bosses:
+        return
+    boss = bosses[0]
+    lives = boss._lives
+    total = sprite.BOSS_LIVES
+    skull = sprite.load('assets/ui_skull.png')
+    start_x = 960 - (total - 1) * 24
+    for i in range(total):
+        if i < lives:
+            pico2d.SDL_SetTextureColorMod(skull.texture, 220, 130, 120)
+            pico2d.SDL_SetTextureAlphaMod(skull.texture, 255)
+        else:
+            pico2d.SDL_SetTextureColorMod(skull.texture, 90, 70, 65)
+            pico2d.SDL_SetTextureAlphaMod(skull.texture, 160)
+        skull.draw(start_x + i * 48, 948, 40, 40)
+    pico2d.SDL_SetTextureColorMod(skull.texture, 255, 255, 255)
+    pico2d.SDL_SetTextureAlphaMod(skull.texture, 255)
 
 
 def _draw_lever():
