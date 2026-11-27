@@ -81,12 +81,12 @@ class Shockwave:
 
 
 class Boss(Enemy):
-    DRAW_SCALE_MULT = sprite.BOSS_SCALE
+    DRAW_SCALE_MULT = sprite.BOSS_DRAW_SCALE_MULT
     WALK_SPEED      = ENEMY_WALK_SPEED * sprite.BOSS_WALK_RATIO
-    BODY_TINT       = sprite.BOSS_TINT
 
     def __init__(self, x, y):
         super().__init__(x, y)
+        self.half_w             = sprite.BOSS_FOOT_HALF_W
         self._init_x            = float(x)
         self._lives             = sprite.BOSS_LIVES
         self._guard_count       = 0
@@ -100,9 +100,11 @@ class Boss(Enemy):
         self._next_attack       = _ATK_SLAM
         self._charge_elapsed    = 0.0
         self._charge_hit        = False
+        self._charge_dust_t     = 0.0
         self._gone_elapsed      = 0.0
         self._respawn_count     = 0
         self._drop_vy           = 0.0
+        self._slam_land_t       = 999.0
 
     # ------------------------------------------------------------------ blast
     def receive_blast(self, vx, vy):
@@ -136,6 +138,7 @@ class Boss(Enemy):
     # ------------------------------------------------------------------ update
     def update(self, frame_time):
         self._guard_flash_t += frame_time
+        self._slam_land_t   += frame_time
 
         if self.state not in (FALL, GONE, DROP_IN) and self._guard_count > 0:
             self._guard_reset_timer += frame_time
@@ -243,14 +246,21 @@ class Boss(Enemy):
             self._cooldown_elapsed = 0.0
             return
         new_x = self.x + dx
-        if new_x < self.half_w or new_x > 1920 - self.half_w:
+        if new_x < sprite.BOSS_BODY_HALF_W or new_x > 1920 - sprite.BOSS_BODY_HALF_W:
             self.state             = WALK
             self._cooldown_elapsed = 0.0
             return
         self.x = new_x
+        # 돌진 중 바퀴 먼지
+        self._charge_dust_t += frame_time
+        if self._charge_dust_t >= 0.08:
+            self._charge_dust_t = 0.0
+            d_sign = -1 if self.flip else 1
+            import fx
+            fx.trigger_dust_puff(self.x - d_sign * 120, self.y - self.half_h, 30)
         if not self._charge_hit:
             for p in game_world.get_players():
-                if (abs(self.x - p.x) < self.half_w + _P_FOOT_HW and
+                if (abs(self.x - p.x) < sprite.BOSS_BODY_HALF_W + _P_FOOT_HW and
                         abs(self.y - p.y) < self.half_h + _P_HALF_H):
                     d = -1 if self.flip else 1
                     p.receive_blast(d * sprite.BOSS_CHARGE_KNOCK[0],
@@ -291,8 +301,9 @@ class Boss(Enemy):
     def _slam_land(self, surface_y):
         sound.play('explosion_push')
         camera.shake(14, 0.35, 0, 1)
+        self._slam_land_t = 0.0
         for d in (-1, 1):
-            game_world.add(Shockwave(self.x + d * self.half_w, surface_y, d))
+            game_world.add(Shockwave(self.x + d * sprite.BOSS_BODY_HALF_W, surface_y, d))
         self.state             = WALK
         self._cooldown_elapsed = 0.0
 
@@ -354,8 +365,9 @@ class Boss(Enemy):
     def _drop_land(self, surface_y):
         sound.play('explosion_push')
         camera.shake(14, 0.35, 0, 1)
+        self._slam_land_t = 0.0
         for d in (-1, 1):
-            game_world.add(Shockwave(self.x + d * self.half_w, surface_y, d))
+            game_world.add(Shockwave(self.x + d * sprite.BOSS_BODY_HALF_W, surface_y, d))
         self.state             = WALK
         self._cooldown_elapsed = 0.0
         self.frame             = 0.0
@@ -445,7 +457,7 @@ class Boss(Enemy):
         draw_x = int(self.x + camera.ox)
         flip_s = 'h' if self.flip else ''
 
-        tint = (255, 240, 200) if self._guard_flash_t < sprite.FLASH_TIME else self.BODY_TINT
+        tint = (255, 240, 200) if self._guard_flash_t < sprite.FLASH_TIME else sprite.BOSS_BODY_TINT
 
         if self.state == FALL:
             path, _ = sprite.SHEETS['enemy_fall']
