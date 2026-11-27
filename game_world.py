@@ -152,3 +152,10 @@ def draw_shots():
     for obj in _objects:
         if isinstance(obj, Shot):
             obj.draw()
+
+
+def draw_shockwaves():
+    from boss import Shockwave
+    for obj in _objects:
+        if isinstance(obj, Shockwave):
+            obj.draw()

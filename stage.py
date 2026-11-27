@@ -24,6 +24,7 @@ _ENTITY_PREFIXES = {
     'T': 'pipe',
     'H': 'heavy',
     'R': 'turret',
+    'B': 'boss',
 }
 
 _COORD_COUNTS = {
@@ -38,6 +39,7 @@ _COORD_COUNTS = {
     'pipe': (6,),
     'heavy': (2,),
     'turret': (2,),
+    'boss': (2,),
 }
 
 _STAGES = []
@@ -146,6 +148,8 @@ def _load_file(path):
             enemies.append(('H', nums[0], nums[1]))
         elif kind == 'turret':
             enemies.append(('R', nums[0], nums[1]))
+        elif kind == 'boss':
+            enemies.append(('B', nums[0], nums[1]))
 
     if player_start is None:
         sys.exit(f'{fname}: P: 줄이 없다')
@@ -216,6 +220,9 @@ def build_enemies(idx=0):
         elif t == 'R':
             from enemy_turret import TurretEnemy
             result.append(TurretEnemy(x, y))
+        elif t == 'B':
+            from boss import Boss
+            result.append(Boss(x, y))
     return result
 
 

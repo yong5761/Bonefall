@@ -157,6 +157,7 @@ def render():
     game_world.draw_enemies()
     game_world.draw_bombs()
     game_world.draw_shots()
+    game_world.draw_shockwaves()
     fx.draw_bomb_fuse_lights()
     fx.draw_landing_dust()
     fx.draw_afterimages()
