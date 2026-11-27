@@ -12,16 +12,16 @@ from boss import (TELL, CHARGE, SLAM_AIR, GROGGY, GONE, DROP_IN,
 
 # ── 교체 지점 ──────────────────────────────────────────────────────────────
 BODY  = ('assets/boss_body.png',  500, 300, 1.0)
-ARM   = ('assets/boss_arm.png',   340, 120, 1.0, 50)   # (path, sw, sh, scale, pivot_px)
+ARM   = ('assets/boss_arm.png',   340, 130, 1.0, 57)   # (path, sw, sh, scale, pivot_px)
 WHEEL = ('assets/boss_wheel.png', 150, 150, 1.0)
-WHEEL_RADIUS   = 71
-WHEEL_OFFSETS  = ((-125, -79), (65, -79))   # (rear, front) — x: facing-dir is +
+WHEEL_RADIUS   = 74
+WHEEL_OFFSETS  = ((-126, -76), (60, -76))   # (rear, front) — x: facing-dir is +
 ARM_MOUNT      = (122, 58)
 RIDER_OFFSET   = (0, 168)
 EYE_OFFSET     = (55, 2)
-FURNACE_OFFSET = (118, 11)
+FURNACE_OFFSET = (110, 11)
 CHIMNEY_OFFSET = (-165, 140)
-SLAM_HIT_DEG   = -35
+SLAM_HIT_DEG   = -42
 # ──────────────────────────────────────────────────────────────────────────
 
 _LIGHT_PATH  = 'assets/light.png'
