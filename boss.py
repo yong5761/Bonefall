@@ -212,6 +212,9 @@ class Boss(Enemy):
 
     # ---------------------------------------------------------------- TELL
     def _update_tell(self, frame_time):
+        if not self._on_ground():
+            self._enter_fall_grounded()
+            return
         self._tell_elapsed += frame_time
         tell_time = {_ATK_CHARGE: sprite.BOSS_CHARGE_TELL,
                      _ATK_SLAM:   sprite.BOSS_SLAM_TELL,
@@ -234,6 +237,9 @@ class Boss(Enemy):
 
     # ---------------------------------------------------------------- CHARGE
     def _update_charge(self, frame_time):
+        if not self._on_ground():
+            self._enter_fall_grounded()
+            return
         self._charge_elapsed += frame_time
         if self._charge_elapsed >= sprite.BOSS_CHARGE_MAX:
             self.state             = WALK

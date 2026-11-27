@@ -36,7 +36,8 @@ def clear():
 
 def get_tiles():
     from tile import Tile
-    return [obj for obj in _objects if isinstance(obj, Tile)]
+    return [obj for obj in _objects
+            if isinstance(obj, Tile) and getattr(obj, 'active', True)]
 
 
 def get_enemies():

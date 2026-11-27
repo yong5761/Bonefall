@@ -25,6 +25,7 @@ _ENTITY_PREFIXES = {
     'H': 'heavy',
     'R': 'turret',
     'B': 'boss',
+    'D': 'bridge',
 }
 
 _COORD_COUNTS = {
@@ -40,6 +41,7 @@ _COORD_COUNTS = {
     'heavy': (2,),
     'turret': (2,),
     'boss': (2,),
+    'bridge': (4,),
 }
 
 _STAGES = []
@@ -52,6 +54,7 @@ _SWITCH_STARTS = []
 _CANNON_STARTS = []
 _PAD_STARTS = []
 _PIPE_STARTS = []
+_BRIDGE_STARTS = []
 _BG_NAMES = []
 
 
@@ -106,6 +109,7 @@ def _load_file(path):
     cannon_starts = []
     pad_starts = []
     pipe_starts = []
+    bridge_starts = []
     for li, line in enumerate(lines[1 + _GRID_ROWS:], start=2 + _GRID_ROWS):
         if line.strip() == '':
             continue
@@ -150,13 +154,15 @@ def _load_file(path):
             enemies.append(('R', nums[0], nums[1]))
         elif kind == 'boss':
             enemies.append(('B', nums[0], nums[1]))
+        elif kind == 'bridge':
+            bridge_starts.append((nums[0], nums[1], nums[2], nums[3]))
 
     if player_start is None:
         sys.exit(f'{fname}: P: 줄이 없다')
 
     return (bg_name, tiles, player_start, enemies, lever_start,
             moving_starts, circle_starts, switch_starts, cannon_starts,
-            pad_starts, pipe_starts)
+            pad_starts, pipe_starts, bridge_starts)
 
 
 def _load_all():
@@ -173,7 +179,7 @@ def _load_all():
     for path in paths:
         (bg_name, tiles, player_start, enemies, lever_start,
          moving_starts, circle_starts, switch_starts,
-         cannon_starts, pad_starts, pipe_starts) = _load_file(path)
+         cannon_starts, pad_starts, pipe_starts, bridge_starts) = _load_file(path)
         _BG_NAMES.append(bg_name)
         _STAGES.append(tiles)
         _PLAYER_STARTS.append(player_start)
@@ -185,6 +191,7 @@ def _load_all():
         _CANNON_STARTS.append(cannon_starts)
         _PAD_STARTS.append(pad_starts)
         _PIPE_STARTS.append(pipe_starts)
+        _BRIDGE_STARTS.append(bridge_starts)
 
 
 _load_all()
@@ -267,3 +274,8 @@ def build_pads(idx=0):
 def build_pipes(idx=0):
     from pipe import Pipe
     return [Pipe(*vals) for vals in _PIPE_STARTS[idx]]
+
+
+def build_bridges(idx=0):
+    from bridge import Bridge
+    return [Bridge(x, sy, w, g) for x, sy, w, g in _BRIDGE_STARTS[idx]]

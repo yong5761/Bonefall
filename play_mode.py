@@ -50,6 +50,8 @@ def _load_stage(idx):
         game_world.add(c)
     for sw in stage.build_switches(idx):
         game_world.add(sw)
+    for br in stage.build_bridges(idx):
+        game_world.add(br)
     for cn in stage.build_cannons(idx):
         game_world.add(cn)
     for pd in stage.build_pads(idx):
