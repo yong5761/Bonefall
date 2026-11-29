@@ -61,6 +61,10 @@ class Enemy:
         vx *= self.BLAST_MULT
         vy *= self.BLAST_MULT
         if self.state == FALL:
+            self.vx = vx
+            if vy > self.vy:
+                self.vy = vy
+            self._fall_blast_vx = vx
             return
         if self.state == FROZEN:
             self._slide_vx = vx
