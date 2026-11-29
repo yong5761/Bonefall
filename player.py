@@ -98,7 +98,7 @@ class Player:
                 self.vy = 0.0
             self.x += self.vx * frame_time
             self.y += self.vy * frame_time
-            half_sprite_w = int(sprite.PLAYER_FRAME * sprite.DRAW_SCALE) // 2
+            half_sprite_w = int(sprite.BODY_HALF_W_SRC * sprite.DRAW_SCALE)
             self.x = max(float(half_sprite_w), min(1920.0 - half_sprite_w, self.x))
             if not on_ground and self.vy <= 0:
                 saved = self.frame
@@ -138,7 +138,7 @@ class Player:
             prev_y = self.y
             self.x += self.vx * frame_time
             self.y += self.vy * frame_time
-            half_sprite_w = int(sprite.PLAYER_FRAME * sprite.DRAW_SCALE) // 2
+            half_sprite_w = int(sprite.BODY_HALF_W_SRC * sprite.DRAW_SCALE)
             self.x = max(float(half_sprite_w), min(1920.0 - half_sprite_w, self.x))
             if not on_ground and self.vy <= 0:
                 saved_frame = self.frame
@@ -184,7 +184,7 @@ class Player:
             self.vy += GRAVITY * frame_time
             self.x += (self.vx + self._control_vx) * frame_time
             self.y += self.vy * frame_time
-            half_sprite_w = int(sprite.PLAYER_FRAME * sprite.DRAW_SCALE) // 2
+            half_sprite_w = int(sprite.BODY_HALF_W_SRC * sprite.DRAW_SCALE)
             self.x = max(float(half_sprite_w), min(1920.0 - half_sprite_w, self.x))
             prev_feet = prev_y - HALF_H
             curr_feet = self.y - HALF_H
@@ -240,7 +240,7 @@ class Player:
         self.x += self.vx * frame_time
         self.y += self.vy * frame_time
 
-        half_sprite_w = int(sprite.PLAYER_FRAME * sprite.DRAW_SCALE) // 2
+        half_sprite_w = int(sprite.BODY_HALF_W_SRC * sprite.DRAW_SCALE)
         self.x = max(float(half_sprite_w), min(1920.0 - half_sprite_w, self.x))
 
         if self.state == JUMP:
