@@ -103,6 +103,7 @@ class Boss(Enemy):
         self._respawn_count     = 0
         self._drop_vy           = 0.0
         self._slam_land_t       = 999.0
+        self._groggy_fall       = False
 
     # ------------------------------------------------------------------ blast
     def receive_blast(self, vx, vy):
@@ -378,6 +379,10 @@ class Boss(Enemy):
         self._cooldown_elapsed = 0.0
         self.frame             = 0.0
 
+    def _enter_fall_grounded(self):
+        self._groggy_fall = (self.state == GROGGY)
+        super()._enter_fall_grounded()
+
     # ---------------------------------------------------------------- FALL override
     def _update_fall(self, frame_time):
         self._fall_elapsed += frame_time
@@ -419,7 +424,9 @@ class Boss(Enemy):
             self._on_fell_off()
 
     def _on_fell_off(self):
-        self._lives -= 1
+        if self._groggy_fall:
+            self._lives -= 1
+        self._groggy_fall = False
         if self._lives > 0:
             self.state            = GONE
             self._gone_elapsed    = 0.0
