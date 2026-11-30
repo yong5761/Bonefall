@@ -9,14 +9,22 @@ import fx
 
 
 class FallingRock:
-    def __init__(self, x):
+    def __init__(self, x, knock_dir=None):
         self.x = float(x)
         self.y = 1180.0
+        self._knock_dir = knock_dir
         self._warn = sprite.BOSS_RAIN_WARN
         self._spin_vel = random.uniform(4, 8) * random.choice([-1, 1])
         self._angle = 0.0
         self._surface_y = self._find_surface(x)
         game_world.add(self)
+
+    def _dir_for(self, target_x):
+        if self._knock_dir == 1:
+            return 1.0
+        if self._knock_dir == -1:
+            return -1.0
+        return 1.0 if target_x < 960 else -1.0
 
     def _find_surface(self, x):
         best = None
@@ -37,8 +45,27 @@ class FallingRock:
         self.y -= sprite.BOSS_RAIN_SPEED * frame_time
         for p in game_world.get_players():
             if math.hypot(p.x - self.x, p.y - self.y) < sprite.BOSS_RAIN_HIT_R:
-                d = 1.0 if p.x < 960 else -1.0
+                d = self._dir_for(p.x)
                 p.receive_blast(d * sprite.BOSS_RAIN_KNOCK[0], sprite.BOSS_RAIN_KNOCK[1])
+                camera.shake(8, 0.15, 0, 1)
+                fx.trigger_debris(self.x, self.y)
+                game_world.remove(self)
+                return
+        for e in game_world.get_enemies():
+            if getattr(e, 'IS_BOSS', False):
+                continue
+            if math.hypot(e.x - self.x, e.y - self.y) < sprite.BOSS_RAIN_HIT_R:
+                d = self._dir_for(e.x)
+                e.receive_blast(d * sprite.BOSS_RAIN_KNOCK[0], sprite.BOSS_RAIN_KNOCK[1])
+                camera.shake(8, 0.15, 0, 1)
+                fx.trigger_debris(self.x, self.y)
+                game_world.remove(self)
+                return
+        for b in game_world.get_barrels():
+            if math.hypot(b.x - self.x, b.y - self.y) < sprite.BOSS_RAIN_HIT_R:
+                b.receive_blast(0, 0)
+                camera.shake(8, 0.15, 0, 1)
+                fx.trigger_debris(self.x, self.y)
                 game_world.remove(self)
                 return
         if self._surface_y is not None and self.y <= self._surface_y:

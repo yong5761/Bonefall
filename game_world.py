@@ -172,3 +172,27 @@ def draw_barrels():
     for obj in _objects:
         if isinstance(obj, Barrel):
             obj.draw()
+
+
+def get_falling_rocks():
+    from boss_hazards import FallingRock
+    return [obj for obj in _objects if isinstance(obj, FallingRock)]
+
+
+def draw_falling_rocks():
+    from boss_hazards import FallingRock
+    for obj in _objects:
+        if isinstance(obj, FallingRock):
+            obj.draw()
+
+
+def get_droppers():
+    from rock_dropper import RockDropper
+    return [obj for obj in _objects if isinstance(obj, RockDropper)]
+
+
+def draw_droppers():
+    from rock_dropper import RockDropper
+    for obj in _objects:
+        if isinstance(obj, RockDropper):
+            obj.draw()

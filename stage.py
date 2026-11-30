@@ -29,6 +29,7 @@ _ENTITY_PREFIXES = {
     'F': 'bat',
     'W': 'cart',
     'G': 'barrel',
+    'X': 'dropper',
 }
 
 _COORD_COUNTS = {
@@ -48,6 +49,7 @@ _COORD_COUNTS = {
     'bat': (2,),
     'cart': (2,),
     'barrel': (2,),
+    'dropper': (4,),
 }
 
 _STAGES = []
@@ -62,6 +64,7 @@ _PAD_STARTS = []
 _PIPE_STARTS = []
 _BRIDGE_STARTS = []
 _BARREL_STARTS = []
+_DROPPER_STARTS = []
 _BG_NAMES = []
 
 
@@ -118,6 +121,7 @@ def _load_file(path):
     pipe_starts = []
     bridge_starts = []
     barrel_starts = []
+    dropper_starts = []
     for li, line in enumerate(lines[1 + _GRID_ROWS:], start=2 + _GRID_ROWS):
         if line.strip() == '':
             continue
@@ -170,13 +174,15 @@ def _load_file(path):
             enemies.append(('W', nums[0], nums[1]))
         elif kind == 'barrel':
             barrel_starts.append((nums[0], nums[1]))
+        elif kind == 'dropper':
+            dropper_starts.append((nums[0], nums[1], nums[2], nums[3]))
 
     if player_start is None:
         sys.exit(f'{fname}: P: 줄이 없다')
 
     return (bg_name, tiles, player_start, enemies, lever_start,
             moving_starts, circle_starts, switch_starts, cannon_starts,
-            pad_starts, pipe_starts, bridge_starts, barrel_starts)
+            pad_starts, pipe_starts, bridge_starts, barrel_starts, dropper_starts)
 
 
 def _load_all():
@@ -194,7 +200,7 @@ def _load_all():
         (bg_name, tiles, player_start, enemies, lever_start,
          moving_starts, circle_starts, switch_starts,
          cannon_starts, pad_starts, pipe_starts, bridge_starts,
-         barrel_starts) = _load_file(path)
+         barrel_starts, dropper_starts) = _load_file(path)
         _BG_NAMES.append(bg_name)
         _STAGES.append(tiles)
         _PLAYER_STARTS.append(player_start)
@@ -208,6 +214,7 @@ def _load_all():
         _PIPE_STARTS.append(pipe_starts)
         _BRIDGE_STARTS.append(bridge_starts)
         _BARREL_STARTS.append(barrel_starts)
+        _DROPPER_STARTS.append(dropper_starts)
 
 
 _load_all()
@@ -306,3 +313,9 @@ def build_bridges(idx=0):
 def build_barrels(idx=0):
     from barrel import Barrel
     return [Barrel(x, y) for x, y in _BARREL_STARTS[idx]]
+
+
+def build_droppers(idx=0):
+    from rock_dropper import RockDropper
+    return [RockDropper(x, period / 10.0, delay / 10.0, knock_dir)
+            for x, period, delay, knock_dir in _DROPPER_STARTS[idx]]

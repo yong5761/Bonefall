@@ -59,6 +59,8 @@ def _load_stage(idx):
         game_world.add(pd)
     for ba in stage.build_barrels(idx):
         game_world.add(ba)
+    for dr in stage.build_droppers(idx):
+        game_world.add(dr)
     for pi in stage.build_pipes(idx):
         game_world.add(pi)
     game_world.set_player(_player)
@@ -165,6 +167,7 @@ def render():
     game_world.draw_enemies()
     game_world.draw_bombs()
     game_world.draw_shots()
+    game_world.draw_falling_rocks()
     game_world.draw_shockwaves()
     fx.draw_bomb_fuse_lights()
     fx.draw_landing_dust()
