@@ -480,13 +480,14 @@ class FrostWraith:
             self.y += self.vy * frame_time
             prev_feet = prev_y  - self.half_h
             curr_feet = self.y  - self.half_h
+            support = self.half_w * 0.4
             for tile in game_world.get_tiles():
-                if self.x + self.half_w <= tile.left_x:  continue
-                if self.x - self.half_w >= tile.right_x: continue
+                if self.x + support <= tile.left_x:  continue
+                if self.x - support >= tile.right_x: continue
                 if prev_feet >= tile.surface_y > curr_feet:
                     self.y    = tile.surface_y + self.half_h
                     self.vy   = 0.0
-                    self.vx   = 0.0
+                    self.vx  *= 0.8
                     self._on_floor = True
                     sound.play('bone_collapse')
                     camera.shake(10, 0.25, 0, 1)
@@ -504,7 +505,7 @@ class FrostWraith:
                     self.vx -= self.vx * sprite.ICE_TILE_FRICTION * frame_time
                 else:
                     decel = math.copysign(
-                        min(abs(self.vx), 2400.0 * frame_time), self.vx)
+                        min(abs(self.vx), 700.0 * frame_time), self.vx)
                     self.vx -= decel
                 if abs(self.vx) < 20:
                     self.vx = 0.0
@@ -611,8 +612,11 @@ class FrostWraith:
             if blast_type == 2:
                 blast_fx.spawn(self.x, self.y, 2)
                 return
-            self.vx = vx
-            self.vy = max(vy, self.vy)
+            self.vx = vx * 1.4
+            if self._on_floor:
+                self.vy = min(max(vy * 0.4, 150.0), 450.0)
+            else:
+                self.vy = max(vy * 0.4, self.vy)
             self._on_floor = False
 
     # ── HELPERS ─────────────────────────────────────────────────────────────
