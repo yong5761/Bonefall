@@ -30,6 +30,10 @@ class Enemy:
     DRAW_SCALE_MULT = 1.0
     SHEET_WALK = 'enemy_walk'
     BODY_TINT = None
+    SHEET_COLLAPSE = 'enemy_collapse'
+    SHEET_FALL = 'enemy_fall'
+    FRAME_SRC = sprite.PLAYER_FRAME
+    ANIM_FPS = sprite.WALK_FPS
 
     def __init__(self, x, y):
         self.x = float(x)
@@ -97,7 +101,7 @@ class Enemy:
         if self.state == FALL:
             return
         if self.state != FROZEN:
-            self._frozen_sheet = self.SHEET_WALK if self.state == WALK else 'enemy_collapse'
+            self._frozen_sheet = self.SHEET_WALK if self.state == WALK else self.SHEET_COLLAPSE
         self.state = FROZEN
         self._freeze_remaining = sprite.FREEZE_TIME
         self._freeze_elapsed = 0.0
@@ -144,7 +148,7 @@ class Enemy:
 
     def _update_walk(self, frame_time):
         walk_count = sprite.SHEETS[self.SHEET_WALK][1]
-        self.frame = (self.frame + sprite.WALK_FPS * frame_time) % walk_count
+        self.frame = (self.frame + self.ANIM_FPS * frame_time) % walk_count
         if not self._on_ground():
             self._enter_fall_grounded()
             return
@@ -165,7 +169,7 @@ class Enemy:
         if not self._on_ground():
             self._enter_fall_grounded()
             return
-        collapse_frames = sprite.SHEETS['enemy_collapse'][1]
+        collapse_frames = sprite.SHEETS[self.SHEET_COLLAPSE][1]
         if not self._reviving:
             self._collapse_elapsed += frame_time
             self.frame = min(self._collapse_elapsed * COLLAPSE_FPS, float(collapse_frames - 1))
@@ -212,7 +216,7 @@ class Enemy:
             self._fade_elapsed = 0.0
         if self._below_threshold:
             self._fade_elapsed += frame_time
-        fall_frames = sprite.SHEETS['enemy_fall'][1]
+        fall_frames = sprite.SHEETS[self.SHEET_FALL][1]
         t = min(self._fall_elapsed / FALL_DURATION, 1.0)
         self.frame = t * (fall_frames - 1)
         if self.y < -self.half_h or self._fall_elapsed > 5.0:
@@ -241,13 +245,13 @@ class Enemy:
             img = sprite.load(path)
             self._tint_on(img, self.BODY_TINT)
             img.clip_composite_draw(
-                int(self.frame) * sprite.PLAYER_FRAME, 0,
-                sprite.PLAYER_FRAME, sprite.PLAYER_FRAME,
+                int(self.frame) * self.FRAME_SRC, 0,
+                self.FRAME_SRC, self.FRAME_SRC,
                 0, 'h' if self.flip else '',
                 self.x + camera.ox, draw_y, out, out)
             self._tint_off(img)
         elif self.state == COLLAPSE:
-            path, _ = sprite.SHEETS['enemy_collapse']
+            path, _ = sprite.SHEETS[self.SHEET_COLLAPSE]
             shake_x = 0.0
             shake_y = 0.0
             if not self._reviving and self._collapse_elapsed >= COLLAPSE_TIME - WARNING_TIME:
@@ -256,8 +260,8 @@ class Enemy:
             img = sprite.load(path)
             self._tint_on(img, self.BODY_TINT)
             img.clip_composite_draw(
-                int(self.frame) * sprite.PLAYER_FRAME, 0,
-                sprite.PLAYER_FRAME, sprite.PLAYER_FRAME,
+                int(self.frame) * self.FRAME_SRC, 0,
+                self.FRAME_SRC, self.FRAME_SRC,
                 0, 'h' if self.flip else '',
                 self.x + camera.ox + shake_x, draw_y + shake_y, out, out)
             self._tint_off(img)
@@ -267,13 +271,13 @@ class Enemy:
             t = sprite.FROZEN_TINT
             pico2d.SDL_SetTextureColorMod(img.texture, *sprite.mul_tint(t))
             img.clip_composite_draw(
-                int(self.frame) * sprite.PLAYER_FRAME, 0,
-                sprite.PLAYER_FRAME, sprite.PLAYER_FRAME,
+                int(self.frame) * self.FRAME_SRC, 0,
+                self.FRAME_SRC, self.FRAME_SRC,
                 0, 'h' if self.flip else '',
                 self.x + camera.ox, draw_y, out, out)
             self._tint_off(img)
         elif self.state == FALL:
-            path, _ = sprite.SHEETS['enemy_fall']
+            path, _ = sprite.SHEETS[self.SHEET_FALL]
             img = sprite.load(path)
             if self._below_threshold:
                 tt = min(self._fade_elapsed / FALL_DURATION, 1.0)
@@ -281,16 +285,16 @@ class Enemy:
                 fw = int(sprite.PLAYER_FRAME * sprite.DRAW_SCALE * scale * self.DRAW_SCALE_MULT)
                 self._tint_on(img, self.BODY_TINT)
                 img.clip_composite_draw(
-                    int(self.frame) * sprite.PLAYER_FRAME, 0,
-                    sprite.PLAYER_FRAME, sprite.PLAYER_FRAME,
+                    int(self.frame) * self.FRAME_SRC, 0,
+                    self.FRAME_SRC, self.FRAME_SRC,
                     0, 'h' if self.flip else '',
                     self.x + camera.ox, draw_y, fw, fw)
                 self._tint_off(img)
             else:
                 self._tint_on(img, self.BODY_TINT)
                 img.clip_composite_draw(
-                    int(self.frame) * sprite.PLAYER_FRAME, 0,
-                    sprite.PLAYER_FRAME, sprite.PLAYER_FRAME,
+                    int(self.frame) * self.FRAME_SRC, 0,
+                    self.FRAME_SRC, self.FRAME_SRC,
                     0, 'h' if self.flip else '',
                     self.x + camera.ox, draw_y, out, out)
                 self._tint_off(img)

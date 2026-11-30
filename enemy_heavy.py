@@ -12,7 +12,12 @@ class HeavyEnemy(Enemy):
     WALK_SPEED = ENEMY_WALK_SPEED * sprite.HEAVY_WALK_RATIO
     BLAST_MULT = sprite.HEAVY_BLAST_MULT
     DRAW_SCALE_MULT = sprite.HEAVY_SCALE
-    BODY_TINT = sprite.HEAVY_TINT
+    BODY_TINT = None
+    SHEET_WALK = 'heavy_walk'
+    SHEET_COLLAPSE = 'heavy_collapse'
+    SHEET_FALL = 'heavy_fall'
+    FRAME_SRC = 200
+    ANIM_FPS = 16
 
     def __init__(self, x, y):
         super().__init__(x, y)
@@ -75,10 +80,10 @@ class HeavyEnemy(Enemy):
             if self._stagger_flash_elapsed < sprite.FLASH_TIME:
                 t = (255, 220, 160)
             else:
-                t = sprite.HEAVY_TINT
+                t = None
             pico2d.SDL_SetTextureColorMod(img.texture, *sprite.mul_tint(t))
             img.clip_composite_draw(
-                0, 0, sprite.PLAYER_FRAME, sprite.PLAYER_FRAME,
+                0, 0, self.FRAME_SRC, self.FRAME_SRC,
                 0, 'h' if self.flip else '',
                 int(self.x + camera.ox + shake_x), int(draw_y), out, out)
             pico2d.SDL_SetTextureColorMod(img.texture, 255, 255, 255)

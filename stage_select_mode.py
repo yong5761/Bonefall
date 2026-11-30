@@ -156,17 +156,22 @@ def _draw_card(stage_idx, local_idx, cleared):
         tile_img.clip_composite_draw(ti * 80, 0, 80, 80, 0, '',
                                      int(tcx), int(tcy), tile_sz, tile_sz)
 
+    _PREVIEW = {
+        'E': ('enemy_walk', 100), 'R': ('enemy_walk', 100), 'B': ('enemy_walk', 100),
+        'H': ('heavy_walk', 200), 'F': ('bat_fly', 200), 'W': ('cart_walk', 200),
+    }
     spr_sz = int(sprite.PLAYER_FRAME * sprite.DRAW_SCALE * _MAP_SCALE * sc)
-    enemy_img = sprite.load(sprite.SHEETS['enemy_walk'][0])
     for entry in enemies:
-        _, ex, ey = entry
+        t, ex, ey = entry
+        sheet_key, fw = _PREVIEW.get(t, ('enemy_walk', 100))
+        enemy_img = sprite.load(sprite.SHEETS[sheet_key][0])
         ecx = map_left + ex * _MAP_SCALE * sc
         ecy = map_bottom_y + ey * _MAP_SCALE * sc
         half = spr_sz / 2
         if (ecx - half < map_left or ecx + half > map_right or
                 ecy - half < map_bottom_y or ecy + half > map_top_y):
             continue
-        enemy_img.clip_composite_draw(0, 0, sprite.PLAYER_FRAME, sprite.PLAYER_FRAME, 0, '',
+        enemy_img.clip_composite_draw(0, 0, fw, fw, 0, '',
                                       int(ecx), int(ecy), spr_sz, spr_sz)
 
     ps_x, ps_y = stage.get_player_start(i)

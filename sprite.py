@@ -97,6 +97,15 @@ SHEETS = {
     'jumppad':          ('assets/jumppad.png',          64),
     'pipe_mouth':       ('assets/pipe_mouth.png',       64),
     'shot':              ('assets/shot.png',              1),
+    'heavy_walk':        ('assets/heavy_walk.png',       16),
+    'heavy_collapse':    ('assets/heavy_collapse.png',   21),
+    'heavy_fall':        ('assets/heavy_fall.png',        9),
+    'bat_fly':           ('assets/bat_fly.png',          12),
+    'bat_collapse':      ('assets/bat_collapse.png',     21),
+    'bat_fall':          ('assets/bat_fall.png',          9),
+    'cart_walk':         ('assets/cart_walk.png',        16),
+    'cart_collapse':     ('assets/cart_collapse.png',    21),
+    'cart_fall':         ('assets/cart_fall.png',         9),
 }
 
 AMBIENT_BY_BG = {

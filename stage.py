@@ -26,6 +26,8 @@ _ENTITY_PREFIXES = {
     'R': 'turret',
     'B': 'boss',
     'D': 'bridge',
+    'F': 'bat',
+    'W': 'cart',
 }
 
 _COORD_COUNTS = {
@@ -42,6 +44,8 @@ _COORD_COUNTS = {
     'turret': (2,),
     'boss': (2,),
     'bridge': (4,),
+    'bat': (2,),
+    'cart': (2,),
 }
 
 _STAGES = []
@@ -156,6 +160,10 @@ def _load_file(path):
             enemies.append(('B', nums[0], nums[1]))
         elif kind == 'bridge':
             bridge_starts.append((nums[0], nums[1], nums[2], nums[3]))
+        elif kind == 'bat':
+            enemies.append(('F', nums[0], nums[1]))
+        elif kind == 'cart':
+            enemies.append(('W', nums[0], nums[1]))
 
     if player_start is None:
         sys.exit(f'{fname}: P: 줄이 없다')
@@ -230,6 +238,12 @@ def build_enemies(idx=0):
         elif t == 'B':
             from boss import Boss
             result.append(Boss(x, y))
+        elif t == 'F':
+            from enemy_bat import BatEnemy
+            result.append(BatEnemy(x, y))
+        elif t == 'W':
+            from enemy_cart import CartEnemy
+            result.append(CartEnemy(x, y))
     return result
 
 
