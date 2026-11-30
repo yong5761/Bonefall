@@ -34,6 +34,8 @@ class Enemy:
     SHEET_FALL = 'enemy_fall'
     FRAME_SRC = sprite.PLAYER_FRAME
     ANIM_FPS = sprite.WALK_FPS
+    CONTACT_KNOCK = (420.0, 250.0)
+    CONTACT_HALF_W = 50.0
 
     def __init__(self, x, y):
         self.x = float(x)
@@ -60,6 +62,7 @@ class Enemy:
         self.y = float(y) + (self.half_h - HALF_H)
         tiles = game_world.get_tiles()
         self._fade_threshold_y = min((t.surface_y for t in tiles), default=0.0)
+        self._contact_cd = 0.0
 
     def receive_blast(self, vx, vy):
         vx *= self.BLAST_MULT
@@ -116,6 +119,20 @@ class Enemy:
             self._update_fall(frame_time)
         elif self.state == FROZEN:
             self._update_frozen(frame_time)
+        self._check_contact(frame_time)
+
+    def _check_contact(self, frame_time):
+        self._contact_cd = max(0.0, self._contact_cd - frame_time)
+        if self._contact_cd > 0.0 or self.state != WALK or self.CONTACT_KNOCK[0] <= 0.0:
+            return
+        for p in game_world.get_players():
+            if abs(p.x - self.x) > self.CONTACT_HALF_W + 20.0: continue
+            if abs(p.y - self.y) > 90.0 * self.DRAW_SCALE_MULT: continue
+            d = 1.0 if p.x >= self.x else -1.0
+            p.receive_blast(d * self.CONTACT_KNOCK[0], self.CONTACT_KNOCK[1])
+            self._contact_cd = sprite.CONTACT_COOLDOWN
+            sound.play('land')
+            return
 
     def _update_frozen(self, frame_time):
         self._freeze_remaining -= frame_time

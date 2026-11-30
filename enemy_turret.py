@@ -20,6 +20,7 @@ _TELE_TINT = (255, 180, 60)
 
 class TurretEnemy(Enemy):
     BLAST_MULT = 0.0
+    CONTACT_KNOCK = (0.0, 0.0)
 
     def __init__(self, x, y):
         super().__init__(x, y)

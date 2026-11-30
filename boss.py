@@ -81,6 +81,7 @@ class Shockwave:
 class Boss(Enemy):
     DRAW_SCALE_MULT = sprite.BOSS_DRAW_SCALE_MULT
     WALK_SPEED      = ENEMY_WALK_SPEED * sprite.BOSS_WALK_RATIO
+    CONTACT_KNOCK   = (0.0, 0.0)
 
     def __init__(self, x, y):
         super().__init__(x, y)

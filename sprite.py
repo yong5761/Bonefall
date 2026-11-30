@@ -78,6 +78,11 @@ BOSS_BONE_TELL = 0.4
 BOSS_BONE_SPEED = 820.0
 BOSS_BONE_GRAVITY = 1400.0
 
+CONTACT_COOLDOWN = 0.8
+BAT_SWOOP_RANGE_X = 140.0
+BAT_SWOOP_SPEED = 620.0
+BAT_SWOOP_RETURN = 260.0
+
 SHEETS = {
     'player_idle':      ('assets/player_idle.png',      16),
     'player_walk':      ('assets/player_walk.png',      16),

@@ -1,6 +1,8 @@
 import random
 import sprite
-from enemy import Enemy, ENEMY_WALK_SPEED
+import game_world
+import sound
+from enemy import Enemy, ENEMY_WALK_SPEED, WALK
 
 
 class CartEnemy(Enemy):
@@ -12,6 +14,8 @@ class CartEnemy(Enemy):
     WALK_SPEED = ENEMY_WALK_SPEED * 1.9
     ANIM_FPS = 28
     CART_PAUSE = 0.5
+    CONTACT_KNOCK = (1100.0, 380.0)
+    CONTACT_HALF_W = 110.0
 
     def __init__(self, x, y):
         super().__init__(x, y)
@@ -42,6 +46,21 @@ class CartEnemy(Enemy):
             self.x = prev_x
             self._pausing = True
             self._pause_elapsed = 0.0
+
+    def _check_contact(self, frame_time):
+        self._contact_cd = max(0.0, self._contact_cd - frame_time)
+        if self._pausing:
+            return
+        if self._contact_cd > 0.0 or self.state != WALK or self.CONTACT_KNOCK[0] <= 0.0:
+            return
+        for p in game_world.get_players():
+            if abs(p.x - self.x) > self.CONTACT_HALF_W + 20.0: continue
+            if abs(p.y - self.y) > 90.0 * self.DRAW_SCALE_MULT: continue
+            d = -1.0 if self.flip else 1.0
+            p.receive_blast(d * self.CONTACT_KNOCK[0], self.CONTACT_KNOCK[1])
+            self._contact_cd = sprite.CONTACT_COOLDOWN
+            sound.play('land')
+            return
 
     def draw(self):
         if self._pausing:
