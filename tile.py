@@ -39,6 +39,7 @@ def update_conveyors(frame_time):
     bomb_half = int(sprite.PLAYER_FRAME * sprite.DRAW_SCALE) // 4
     from bomb import Bomb as _Bomb
     from barrel import Barrel as _Barrel, HALF_H as _BARREL_HALF_H
+    from enemy import Enemy as _Enemy, WALK as _ENEMY_WALK
 
     moved = set()
     for tile in conveyors:
@@ -50,13 +51,19 @@ def update_conveyors(frame_time):
                 continue
             if getattr(obj, 'IS_BOSS', False):
                 continue
+            if isinstance(obj, _Enemy) and obj.state == _ENEMY_WALK:
+                continue
+            hw = 1.0
             if isinstance(obj, _Bomb):
                 feet_y = obj.y - bomb_half
             elif isinstance(obj, _Barrel):
                 feet_y = obj.y - _BARREL_HALF_H
             else:
                 feet_y = obj.y - getattr(obj, 'half_h', half_h)
-            if abs(feet_y - tile.surface_y) <= 6 and tile.left_x < obj.x < tile.right_x:
+                if isinstance(obj, _Enemy):
+                    hw = obj.half_w
+            if (abs(feet_y - tile.surface_y) <= 6
+                    and obj.x + hw > tile.left_x and obj.x - hw < tile.right_x):
                 obj.x += dx
                 moved.add(id(obj))
 
