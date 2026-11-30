@@ -9,6 +9,7 @@ import bomb
 import background
 import scenery
 import fx
+import blast_fx
 import ambient_fx
 import wall_lights
 import hud
@@ -77,6 +78,7 @@ def _load_stage(idx):
     _player.died = False
     _intro_elapsed = 0.0
     fx.clear_particles()
+    blast_fx.clear()
 
 
 def init():
@@ -122,6 +124,7 @@ def update():
 
     camera.update(frame_time)
     fx.update(frame_time)
+    blast_fx.update(frame_time)
     ambient_fx.update(frame_time)
     wall_lights.update(frame_time)
     hud.update(frame_time)
@@ -164,7 +167,9 @@ def render():
     fx.draw_landing_dust()
     fx.draw_afterimages()
     _player.draw()
+    blast_fx.draw_back()
     game_world.draw_explosions()
+    blast_fx.draw_front()
     fx.draw_debris()
     fx.draw_falling_tiles()
     fx.draw_wood_chips()

@@ -27,6 +27,8 @@ class Explosion:
         fx.trigger_flash()
         fx.trigger_debris(self.x, self.y)
         self._apply_knockback()
+        import blast_fx
+        blast_fx.spawn(self.x, self.y, self.blast_type)
 
     def _apply_knockback(self):
         targets = (game_world.get_players() + game_world.get_enemies()
@@ -59,7 +61,7 @@ class Explosion:
         frame = min(int(self.elapsed / ANIM_DURATION * FRAME_COUNT), FRAME_COUNT - 1)
         bottom_offset = 0 if self.blast_type == 1 else sprite.PLAYER_FRAME
         img = sprite.load('assets/explosion.png')
-        out_size = int(sprite.PLAYER_FRAME * sprite.DRAW_SCALE)
+        out_size = int(sprite.PLAYER_FRAME * sprite.DRAW_SCALE * 1.7)
         img.clip_composite_draw(
             frame * sprite.PLAYER_FRAME, bottom_offset,
             sprite.PLAYER_FRAME, sprite.PLAYER_FRAME,
