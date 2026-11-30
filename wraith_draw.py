@@ -142,6 +142,9 @@ def draw(boss):
                math.radians(head_ang), flip_s, crack_flash)
     if state == FLOAT and getattr(boss, '_in_vuln', False):
         _draw_weak_ring(head_x, head_y, now_s)
+        _draw_floor_zone(boss, now_s)
+    if state == FLOAT:
+        _draw_crack_pips(boss, head_x, head_y)
 
     # Hands
     _draw_hands(boss, d, bx, by, sign, flip_s, bob, bob2, fist_sx, fist_sy)
@@ -165,6 +168,41 @@ def _draw_cloak(cx, cy, angle_deg, flip_s):
     img.clip_composite_draw(0, 0, img.w, img.h, ang, flip_s,
                             draw_x, draw_y, img.w, img.h)
     pico2d.SDL_SetTextureColorMod(img.texture, 255, 255, 255)
+
+
+def _draw_floor_zone(boss, now_s):
+    zone = boss.weak_zone()
+    if zone is None:
+        return
+    surf, half_w = zone
+    img = sprite.load('assets/light.png')
+    pulse = 0.5 + 0.5 * math.sin(now_s * 2.0 * math.pi * 3.0)
+    pico2d.SDL_SetTextureBlendMode(img.texture, pico2d.SDL_BLENDMODE_ADD)
+    pico2d.SDL_SetTextureColorMod(img.texture, 255, 150, 50)
+    pico2d.SDL_SetTextureAlphaMod(img.texture, int(120 + 100 * pulse))
+    img.draw(int(boss.x + camera.ox), int(surf + 8 + camera.oy),
+             int(half_w * 2.4), 70)
+    pico2d.SDL_SetTextureColorMod(img.texture, 255, 255, 255)
+    pico2d.SDL_SetTextureAlphaMod(img.texture, 255)
+    pico2d.SDL_SetTextureBlendMode(img.texture, pico2d.SDL_BLENDMODE_BLEND)
+
+
+def _draw_crack_pips(boss, x, y):
+    img = sprite.load('assets/light.png')
+    pico2d.SDL_SetTextureBlendMode(img.texture, pico2d.SDL_BLENDMODE_ADD)
+    for i in range(3):
+        if i < boss._cracks:
+            pico2d.SDL_SetTextureColorMod(img.texture, 255, 160, 60)
+            pico2d.SDL_SetTextureAlphaMod(img.texture, 255)
+            size = 46
+        else:
+            pico2d.SDL_SetTextureColorMod(img.texture, 120, 200, 255)
+            pico2d.SDL_SetTextureAlphaMod(img.texture, 130)
+            size = 30
+        img.draw(int(x + (i - 1) * 40), int(y + 210), size, size)
+    pico2d.SDL_SetTextureColorMod(img.texture, 255, 255, 255)
+    pico2d.SDL_SetTextureAlphaMod(img.texture, 255)
+    pico2d.SDL_SetTextureBlendMode(img.texture, pico2d.SDL_BLENDMODE_BLEND)
 
 
 def _draw_weak_ring(x, y, now_s):

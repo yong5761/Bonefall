@@ -22,7 +22,7 @@ _ATK_SWEEP  = 3
 
 _FLOAT_Y       = 720.0
 _VULN_Y        = 380.0
-_VULN_TIME     = 1.6
+_VULN_TIME     = 2.0
 _RECOVER_TIME  = 1.0
 _GROUNDED_TIMES = (5.0, 5.0, 4.0)
 _COOLDOWNS      = (3.0, 2.0, 1.4)
@@ -177,7 +177,7 @@ class FrostWraith:
 
         # x tracking
         players = game_world.get_players()
-        if players:
+        if players and not self._in_vuln:
             dx = players[0].x - self.x
             if abs(dx) > 1.0:
                 self.x += math.copysign(
@@ -594,6 +594,11 @@ class FrostWraith:
             self._crack_invuln_t = 0.0
             self._crack_flash_t  = 0.0
             self._cracks = min(3, self._cracks + 1)
+            sound.play('ice_break')
+            blast_fx.spawn(self.x, self.y, 2)
+            fx.trigger_debris(self.x, self.y)
+            camera.shake(14, 0.25, 0, 1)
+            camera.hitstop(0.07)
             if self._cracks >= 3:
                 self._start_shatter()
         elif self.state == GROUNDED:
@@ -620,6 +625,18 @@ class FrostWraith:
             if best is None or tile.surface_y < best:
                 best = tile.surface_y
         return best if best is not None else 160.0
+
+    def weak_zone(self):
+        surf = self._find_surface_below(self.x)
+        if surf is None:
+            return None
+        import explosion
+        bomb_y = surf + int(sprite.PLAYER_FRAME * sprite.DRAW_SCALE) // 4
+        reach = explosion.RADIUS + self.BLAST_REACH_BONUS
+        dy = self.y - bomb_y
+        if dy >= reach:
+            return None
+        return surf, (reach * reach - dy * dy) ** 0.5
 
     def draw(self):
         import wraith_draw
