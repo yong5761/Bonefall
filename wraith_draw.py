@@ -168,12 +168,12 @@ def _draw_cloak(cx, cy, angle_deg, flip_s):
 
 
 def _draw_weak_ring(x, y, now_s):
-    img = sprite.load('assets/ui_icon_ring.png')
+    img = sprite.load('assets/light.png')
     pulse = 0.5 + 0.5 * math.sin(now_s * 2.0 * math.pi * 3.0)
-    size = int(300 + 40 * pulse)
+    size = int(420 + 80 * pulse)
     pico2d.SDL_SetTextureBlendMode(img.texture, pico2d.SDL_BLENDMODE_ADD)
-    pico2d.SDL_SetTextureColorMod(img.texture, 255, 190, 90)
-    pico2d.SDL_SetTextureAlphaMod(img.texture, int(140 + 100 * pulse))
+    pico2d.SDL_SetTextureColorMod(img.texture, 255, 150, 50)
+    pico2d.SDL_SetTextureAlphaMod(img.texture, int(110 + 120 * pulse))
     img.draw(int(x), int(y), size, size)
     pico2d.SDL_SetTextureColorMod(img.texture, 255, 255, 255)
     pico2d.SDL_SetTextureAlphaMod(img.texture, 255)
