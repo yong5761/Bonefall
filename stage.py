@@ -240,6 +240,10 @@ def get_player_start(idx):
     return _PLAYER_STARTS[idx]
 
 
+def has_boss(idx):
+    return any(t == 'B' for t, x, y in _ENEMY_STARTS[idx])
+
+
 def get_bg_name(idx):
     return _BG_NAMES[idx]
 

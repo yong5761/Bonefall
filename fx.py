@@ -400,6 +400,18 @@ def draw_vignette():
     pico2d.SDL_SetRenderDrawBlendMode(pico2d.pico2d.renderer, pico2d.SDL_BLENDMODE_NONE)
 
 
+def draw_slowmo_vignette():
+    alpha = camera.get_slowmo_vignette_alpha()
+    if alpha == 0:
+        return
+    img = sprite.load('assets/darkness_overlay.png')
+    pico2d.SDL_SetTextureAlphaMod(img.texture, alpha)
+    out_w = int(1920 * sprite.BG_SCALE)
+    out_h = int(1080 * sprite.BG_SCALE)
+    img.clip_composite_draw(0, 0, 1920, 1080, 0, '', 960, 540, out_w, out_h)
+    pico2d.SDL_SetTextureAlphaMod(img.texture, 255)
+
+
 def draw_flash():
     if _flash_elapsed >= _flash_duration:
         return

@@ -16,6 +16,7 @@ import hud
 import sound
 import lever
 import tile
+import cinematic
 import transition
 from player import Player
 
@@ -29,13 +30,19 @@ _intro_elapsed = 99.0
 _INTRO_TIME = 1.6
 _attempt = 1
 _prev_load_idx = -1
+_enemies_were_cleared = False
+_had_non_boss_enemies = False
 
 
 def _load_stage(idx):
     global _stage_idx, _intro_elapsed, _attempt, _prev_load_idx
+    global _enemies_were_cleared, _had_non_boss_enemies
     _attempt = _attempt + 1 if idx == _prev_load_idx else 1
     _prev_load_idx = idx
     _stage_idx = idx
+    cinematic.clear()
+    camera.clear_slowmo()
+    _enemies_were_cleared = False
     hud.on_load_stage()
     background.set_stage(idx)
     sprite.set_ambient(sprite.AMBIENT_BY_BG.get(stage.get_bg_name(idx), (255, 255, 255)))
@@ -68,6 +75,10 @@ def _load_stage(idx):
     game_world.set_player(_player)
     for e in stage.build_enemies(idx):
         game_world.add(e)
+    _had_non_boss_enemies = any(
+        not getattr(e, 'IS_BOSS', False)
+        for e in game_world.get_enemies()
+    )
     lv = stage.build_lever(idx)
     if lv is not None:
         game_world.add(lv)
@@ -82,6 +93,9 @@ def _load_stage(idx):
     _player.frame = 0.0
     _player._control_vx = 0.0
     _player.died = False
+    if stage.has_boss(idx):
+        cinematic.start_letterbox(2.2, '랩터 장군')
+        camera.shake(18, 0.6, 0, 1)
     _intro_elapsed = 0.0
     fx.clear_particles()
     blast_fx.clear()
@@ -111,7 +125,7 @@ def finish():
 
 
 def update():
-    global _prev_ticks, _intro_elapsed
+    global _prev_ticks, _intro_elapsed, _enemies_were_cleared
     ticks = pico2d.SDL_GetTicks()
     frame_time = min((ticks - _prev_ticks) / 1000.0, 0.05)
     _prev_ticks = ticks
@@ -134,17 +148,29 @@ def update():
     ambient_fx.update(frame_time)
     wall_lights.update(frame_time)
     hud.update(frame_time)
+    cinematic.update(frame_time)
+
+    if cinematic.is_active():
+        _keys.clear()
+
     if camera.is_hitstop():
         return
-    _player.update(frame_time, _keys)
-    game_world.update(frame_time)
-    tile.update_conveyors(frame_time)
+
+    eff_ft = frame_time * camera.get_slowmo_scale()
+    _player.update(eff_ft, _keys)
+    game_world.update(eff_ft)
+    tile.update_conveyors(eff_ft)
 
     if _player.died:
         _load_stage(_stage_idx)
     elif not transition.active():
         levers = game_world.get_levers()
         enemies_cleared = not game_world.get_enemies()
+        if (enemies_cleared and not _enemies_were_cleared
+                and _had_non_boss_enemies and not stage.has_boss(_stage_idx)):
+            camera.slowmo(0.6, 0.25)
+            sound.play('bone_collapse')
+        _enemies_were_cleared = enemies_cleared
         if levers:
             stage_done = enemies_cleared and any(lv.state == lever.PULLED for lv in levers)
         else:
@@ -187,9 +213,11 @@ def render():
     fx.draw_switch_lights()
     fx.draw_rail_lights()
     fx.draw_vignette()
+    fx.draw_slowmo_vignette()
     scenery.draw_fore()
     fx.draw_flash()
     hud.draw(_stage_idx, _intro_elapsed, _attempt)
+    cinematic.draw()
     if transition.active():
         transition.capture_end()
         transition.present()
@@ -229,7 +257,8 @@ def handle_events():
             elif event.key in (pico2d.SDLK_LSHIFT, pico2d.SDLK_RSHIFT):
                 bomb.toggle_type()
                 sound.play('ui_move')
-            _player.handle_event(event)
+            if not cinematic.is_active():
+                _player.handle_event(event)
         elif event.type == pico2d.SDL_KEYUP:
             _keys.discard(event.key)
 

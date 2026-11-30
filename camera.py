@@ -10,6 +10,9 @@ _dx = 0.0
 _dy = 0.0
 _hitstop_elapsed = 0.0
 _hitstop_duration = 0.0
+_slowmo_elapsed = 0.0
+_slowmo_duration = 0.0
+_slowmo_scale = 1.0
 
 
 def shake(power, duration, dx, dy):
@@ -36,10 +39,41 @@ def is_hitstop():
     return _hitstop_elapsed < _hitstop_duration
 
 
+def slowmo(duration, scale):
+    global _slowmo_elapsed, _slowmo_duration, _slowmo_scale
+    _slowmo_elapsed = 0.0
+    _slowmo_duration = float(duration)
+    _slowmo_scale = float(scale)
+
+
+def clear_slowmo():
+    global _slowmo_elapsed, _slowmo_duration
+    _slowmo_elapsed = 0.0
+    _slowmo_duration = 0.0
+
+
+def is_slowmo():
+    return _slowmo_elapsed < _slowmo_duration
+
+
+def get_slowmo_scale():
+    if _slowmo_elapsed < _slowmo_duration:
+        return _slowmo_scale
+    return 1.0
+
+
+def get_slowmo_vignette_alpha():
+    if not is_slowmo():
+        return 0
+    return int(180 * min(_slowmo_elapsed / 0.15, 1.0))
+
+
 def update(frame_time):
-    global ox, oy, _elapsed, _hitstop_elapsed
+    global ox, oy, _elapsed, _hitstop_elapsed, _slowmo_elapsed
     if _hitstop_elapsed < _hitstop_duration:
         _hitstop_elapsed += frame_time
+    if _slowmo_elapsed < _slowmo_duration:
+        _slowmo_elapsed += frame_time
     if _elapsed < _duration:
         _elapsed += frame_time
         t = _elapsed
