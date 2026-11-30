@@ -2,7 +2,7 @@ from common import *
 import os
 OUTDIR=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','assets')
 OUT=200; GROUND=184
-SB,SL,SA=0.125,0.0815,0.079
+SB,SL,SA=0.1313,0.0856,0.083
 bodyr=key('player_body_raw.png'); body=scaled(bodyr,SB)
 ARMK=(440*SB,745*SB); LEGK=[(525*SB,948*SB),(755*SB,948*SB)]
 legr=key('player_leg_raw.png'); armr=key('player_arm_raw.png')

@@ -32,7 +32,7 @@ class Enemy:
     BODY_TINT = None
     SHEET_COLLAPSE = 'enemy_collapse'
     SHEET_FALL = 'enemy_fall'
-    FRAME_SRC = sprite.PLAYER_FRAME
+    FRAME_SRC = sprite.PLAYER_SRC
     ANIM_FPS = sprite.WALK_FPS
     CONTACT_KNOCK = (420.0, 250.0)
     CONTACT_HALF_W = 50.0

@@ -157,13 +157,13 @@ def _draw_card(stage_idx, local_idx, cleared):
                                      int(tcx), int(tcy), tile_sz, tile_sz)
 
     _PREVIEW = {
-        'E': ('enemy_walk', 100), 'R': ('enemy_walk', 100), 'B': ('enemy_walk', 100),
+        'E': ('enemy_walk', 200), 'R': ('enemy_walk', 200), 'B': ('enemy_walk', 200),
         'H': ('heavy_walk', 200), 'F': ('bat_fly', 200), 'W': ('cart_walk', 200),
     }
     spr_sz = int(sprite.PLAYER_FRAME * sprite.DRAW_SCALE * _MAP_SCALE * sc)
     for entry in enemies:
         t, ex, ey = entry
-        sheet_key, fw = _PREVIEW.get(t, ('enemy_walk', 100))
+        sheet_key, fw = _PREVIEW.get(t, ('enemy_walk', 200))
         enemy_img = sprite.load(sprite.SHEETS[sheet_key][0])
         ecx = map_left + ex * _MAP_SCALE * sc
         ecy = map_bottom_y + ey * _MAP_SCALE * sc

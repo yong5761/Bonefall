@@ -18,7 +18,7 @@ WHEEL_RADIUS   = 74
 WHEEL_OFFSETS  = ((-126, -76), (60, -76))   # (rear, front) — x: facing-dir is +
 ARM_MOUNT      = (122, 58)
 RIDER_OFFSET   = (0, 168)
-EYE_OFFSET     = (55, 2)
+EYE_OFFSET     = (51, 21)
 FURNACE_OFFSET = (110, 11)
 CHIMNEY_OFFSET = (-165, 140)
 SLAM_HIT_DEG   = -42
@@ -218,8 +218,8 @@ def _draw_rider(boss, bx, by, sign, flip_s, tint):
     out  = int(sprite.PLAYER_FRAME * sprite.DRAW_SCALE)
     pico2d.SDL_SetTextureColorMod(img.texture, *tint)
     img.clip_composite_draw(
-        frame * sprite.PLAYER_FRAME, 0,
-        sprite.PLAYER_FRAME, sprite.PLAYER_FRAME,
+        frame * sprite.PLAYER_SRC, 0,
+        sprite.PLAYER_SRC, sprite.PLAYER_SRC,
         0, flip_s, rx, ry, out, out)
     pico2d.SDL_SetTextureColorMod(img.texture, 255, 255, 255)
 
