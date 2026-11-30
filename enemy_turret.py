@@ -19,6 +19,9 @@ _TELE_TINT = (255, 180, 60)
 
 
 class TurretEnemy(Enemy):
+    SHEET_WALK = 'gunner_walk'
+    SHEET_COLLAPSE = 'gunner_collapse'
+    SHEET_FALL = 'gunner_fall'
     BLAST_MULT = 0.0
     CONTACT_KNOCK = (0.0, 0.0)
 
