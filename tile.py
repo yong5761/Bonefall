@@ -16,6 +16,51 @@ def _sz():
     return int(TILE_SRC * sprite.DRAW_SCALE)
 
 
+_conveyor_group = 0
+_conveyor_time = 0.0
+
+
+def set_conveyor_group(g):
+    global _conveyor_group
+    _conveyor_group = int(g)
+
+
+def update_conveyors(frame_time):
+    global _conveyor_time
+    _conveyor_time += frame_time
+
+    conveyors = [t for t in game_world.get_tiles() if getattr(t, 'conveyor_dir', 0) != 0]
+    if not conveyors:
+        return
+
+    group_reversed = _conveyor_group != 0 and _group_on(_conveyor_group)
+
+    half_h = int(sprite.PLAYER_FRAME * sprite.DRAW_SCALE) // 2
+    bomb_half = int(sprite.PLAYER_FRAME * sprite.DRAW_SCALE) // 4
+    from bomb import Bomb as _Bomb
+    from barrel import Barrel as _Barrel, HALF_H as _BARREL_HALF_H
+
+    moved = set()
+    for tile in conveyors:
+        effective_dir = tile.conveyor_dir * (-1 if group_reversed else 1)
+        dx = effective_dir * sprite.CONVEYOR_SPEED * frame_time
+        for obj in (game_world.get_players() + game_world.get_enemies() +
+                    game_world.get_bombs() + game_world.get_barrels()):
+            if id(obj) in moved:
+                continue
+            if getattr(obj, 'IS_BOSS', False):
+                continue
+            if isinstance(obj, _Bomb):
+                feet_y = obj.y - bomb_half
+            elif isinstance(obj, _Barrel):
+                feet_y = obj.y - _BARREL_HALF_H
+            else:
+                feet_y = obj.y - getattr(obj, 'half_h', half_h)
+            if abs(feet_y - tile.surface_y) <= 6 and tile.left_x < obj.x < tile.right_x:
+                obj.x += dx
+                moved.add(id(obj))
+
+
 class Tile:
     def __init__(self, gx, gy, tile_index):
         sz = _sz()
@@ -27,6 +72,7 @@ class Tile:
         self.right_x = (gx + 1) * sz
         self.is_weak = tile_index in (4, 5, 6, 7)
         self.is_ice = tile_index in (12, 13, 14, 15)
+        self.conveyor_dir = 0
         self._breaking = False
         self._break_elapsed = 0.0
         self._prev_step = 0
@@ -87,6 +133,31 @@ class Tile:
             sprite.draw_frame(TILE_SHEET, self.tile_index, TILE_SRC, TILE_SRC,
                               self.cx + camera.ox, self.cy + camera.oy,
                               ambient=False, tint=sprite.tile_tint())
+        if self.conveyor_dir != 0:
+            group_reversed = _conveyor_group != 0 and _group_on(_conveyor_group)
+            effective_dir = self.conveyor_dir * (-1 if group_reversed else 1)
+            self._draw_belt(effective_dir)
+
+    def _draw_belt(self, effective_dir):
+        stripe_w = 10
+        stripe_gap = 32
+        belt_h = 14
+        left_scr = int(self.left_x + camera.ox)
+        right_scr = int(self.right_x + camera.ox)
+        top_scr = int(self.surface_y + camera.oy)
+        bot_scr = top_scr - belt_h
+        pico2d.draw_rectangle(left_scr, bot_scr, right_scr, top_scr,
+                              45, 42, 40, 255, filled=True)
+        phase = (_conveyor_time * sprite.CONVEYOR_SPEED * effective_dir) % stripe_gap
+        k_start = int(math.floor((self.left_x - phase) / stripe_gap))
+        wx = phase + k_start * stripe_gap
+        while wx < self.right_x:
+            s_left = int(max(self.left_x, wx) + camera.ox)
+            s_right = int(min(self.right_x, wx + stripe_w) + camera.ox)
+            if s_left < s_right:
+                pico2d.draw_rectangle(s_left, bot_scr, s_right, top_scr,
+                                      150, 120, 70, 255, filled=True)
+            wx += stripe_gap
 
 
 def ice_at(x, feet_y):

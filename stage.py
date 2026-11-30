@@ -8,9 +8,13 @@ _GRID_COLS = 12
 
 _TILE_CHARS = {
     '#': 0,
+    '>': 0,
+    '<': 0,
     '=': 4,
     '~': 12,
 }
+
+_SOLID_FLOOR_CHARS = frozenset(('#', '>', '<'))
 
 _ENTITY_PREFIXES = {
     'P': 'player',
@@ -30,6 +34,7 @@ _ENTITY_PREFIXES = {
     'W': 'cart',
     'G': 'barrel',
     'X': 'dropper',
+    'V': 'conveyor',
 }
 
 _COORD_COUNTS = {
@@ -50,6 +55,7 @@ _COORD_COUNTS = {
     'cart': (2,),
     'barrel': (2,),
     'dropper': (4,),
+    'conveyor': (1,),
 }
 
 _STAGES = []
@@ -65,13 +71,15 @@ _PIPE_STARTS = []
 _BRIDGE_STARTS = []
 _BARREL_STARTS = []
 _DROPPER_STARTS = []
+_CONVEYOR_GROUPS = []
 _BG_NAMES = []
 
 
 def _auto_tile(row, gx, ch):
     base = _TILE_CHARS[ch]
-    has_left = gx > 0 and row[gx - 1] == ch
-    has_right = gx < _GRID_COLS - 1 and row[gx + 1] == ch
+    same = _SOLID_FLOOR_CHARS if ch in _SOLID_FLOOR_CHARS else {ch}
+    has_left = gx > 0 and row[gx - 1] in same
+    has_right = gx < _GRID_COLS - 1 and row[gx + 1] in same
     if not has_left and has_right:
         return base
     if has_left and has_right:
@@ -108,7 +116,8 @@ def _load_file(path):
                 continue
             if ch not in _TILE_CHARS:
                 sys.exit(f'{fname}:{ri + 2}: 알 수 없는 격자 글자 \'{ch}\'')
-            tiles.append((gx, gy, _auto_tile(row, gx, ch)))
+            cdir = 1 if ch == '>' else -1 if ch == '<' else 0
+            tiles.append((gx, gy, _auto_tile(row, gx, ch), cdir))
 
     player_start = None
     lever_start = None
@@ -122,6 +131,7 @@ def _load_file(path):
     bridge_starts = []
     barrel_starts = []
     dropper_starts = []
+    conveyor_group = 0
     for li, line in enumerate(lines[1 + _GRID_ROWS:], start=2 + _GRID_ROWS):
         if line.strip() == '':
             continue
@@ -176,13 +186,16 @@ def _load_file(path):
             barrel_starts.append((nums[0], nums[1]))
         elif kind == 'dropper':
             dropper_starts.append((nums[0], nums[1], nums[2], nums[3]))
+        elif kind == 'conveyor':
+            conveyor_group = nums[0]
 
     if player_start is None:
         sys.exit(f'{fname}: P: 줄이 없다')
 
     return (bg_name, tiles, player_start, enemies, lever_start,
             moving_starts, circle_starts, switch_starts, cannon_starts,
-            pad_starts, pipe_starts, bridge_starts, barrel_starts, dropper_starts)
+            pad_starts, pipe_starts, bridge_starts, barrel_starts, dropper_starts,
+            conveyor_group)
 
 
 def _load_all():
@@ -200,7 +213,7 @@ def _load_all():
         (bg_name, tiles, player_start, enemies, lever_start,
          moving_starts, circle_starts, switch_starts,
          cannon_starts, pad_starts, pipe_starts, bridge_starts,
-         barrel_starts, dropper_starts) = _load_file(path)
+         barrel_starts, dropper_starts, conveyor_group) = _load_file(path)
         _BG_NAMES.append(bg_name)
         _STAGES.append(tiles)
         _PLAYER_STARTS.append(player_start)
@@ -215,6 +228,7 @@ def _load_all():
         _BRIDGE_STARTS.append(bridge_starts)
         _BARREL_STARTS.append(barrel_starts)
         _DROPPER_STARTS.append(dropper_starts)
+        _CONVEYOR_GROUPS.append(conveyor_group)
 
 
 _load_all()
@@ -231,11 +245,21 @@ def get_bg_name(idx):
 
 
 def build_stage(idx=0):
-    return [Tile(gx, gy, ti) for gx, gy, ti in _STAGES[idx]]
+    result = []
+    for gx, gy, ti, cdir in _STAGES[idx]:
+        t = Tile(gx, gy, ti)
+        t.conveyor_dir = cdir
+        result.append(t)
+    return result
 
 
 def get_stage_data(idx):
-    return _STAGES[idx], _ENEMY_STARTS[idx]
+    tiles_3 = [(gx, gy, ti) for gx, gy, ti, _ in _STAGES[idx]]
+    return tiles_3, _ENEMY_STARTS[idx]
+
+
+def get_conveyor_group(idx):
+    return _CONVEYOR_GROUPS[idx]
 
 
 def build_enemies(idx=0):

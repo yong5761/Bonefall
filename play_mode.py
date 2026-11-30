@@ -15,6 +15,7 @@ import wall_lights
 import hud
 import sound
 import lever
+import tile
 import transition
 from player import Player
 
@@ -61,6 +62,7 @@ def _load_stage(idx):
         game_world.add(ba)
     for dr in stage.build_droppers(idx):
         game_world.add(dr)
+    tile.set_conveyor_group(stage.get_conveyor_group(idx))
     for pi in stage.build_pipes(idx):
         game_world.add(pi)
     game_world.set_player(_player)
@@ -136,6 +138,7 @@ def update():
         return
     _player.update(frame_time, _keys)
     game_world.update(frame_time)
+    tile.update_conveyors(frame_time)
 
     if _player.died:
         _load_stage(_stage_idx)
