@@ -216,7 +216,7 @@ class Boss(Enemy):
         if random.random() < rain_chance:
             return _ATK_RAIN
 
-        if phase >= 1 and feet_diff > 40 and random.random() < 0.6:
+        if phase >= 1 and (feet_diff > 40 or self._gap_to(p.x)) and random.random() < 0.6:
             return _ATK_LEAP
 
         if feet_diff <= 40:
@@ -225,6 +225,15 @@ class Boss(Enemy):
             else:
                 return _ATK_SLAM if random.random() < 0.7 else _ATK_CHARGE
         return _ATK_BONE
+
+    def _gap_to(self, px):
+        step = 40.0 if px > self.x else -40.0
+        x = self.x
+        while abs(px - x) > 40.0:
+            x += step
+            if not self._ground_at_x(x):
+                return True
+        return False
 
     # ---------------------------------------------------------------- TELL
     def _update_tell(self, frame_time):
