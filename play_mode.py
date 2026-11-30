@@ -231,6 +231,12 @@ def handle_events():
     import menu_mode
     events = pico2d.get_events()
     if transition.active():
+        for event in events:
+            if event.type == pico2d.SDL_QUIT:
+                game_framework.quit()
+                return
+            if event.type == pico2d.SDL_KEYUP:
+                _keys.discard(event.key)
         return
     for event in events:
         if event.type == pico2d.SDL_QUIT:
