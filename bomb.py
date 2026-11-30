@@ -5,7 +5,7 @@ import sound
 
 BOMB_HALF = int(sprite.PLAYER_FRAME * sprite.DRAW_SCALE) // 4
 GRAVITY = -2000.0
-FUSE_TIME = 1.0
+FUSE_TIME = 0.8
 HOLD_LIMIT = 2.0
 BODY_FPS = 4
 

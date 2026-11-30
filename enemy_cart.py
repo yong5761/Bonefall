@@ -1,5 +1,6 @@
 import random
 import sprite
+import camera
 import game_world
 import sound
 from enemy import Enemy, ENEMY_WALK_SPEED, WALK
@@ -14,7 +15,7 @@ class CartEnemy(Enemy):
     WALK_SPEED = ENEMY_WALK_SPEED * 1.9
     ANIM_FPS = 28
     CART_PAUSE = 0.5
-    CONTACT_KNOCK = (1100.0, 380.0)
+    CONTACT_KNOCK = (1250.0, 420.0)
     CONTACT_HALF_W = 110.0
 
     def __init__(self, x, y):
@@ -58,6 +59,8 @@ class CartEnemy(Enemy):
             if abs(p.y - self.y) > 90.0 * self.DRAW_SCALE_MULT: continue
             d = -1.0 if self.flip else 1.0
             p.receive_blast(d * self.CONTACT_KNOCK[0], self.CONTACT_KNOCK[1])
+            p.trip(sprite.TRIP_TIME)
+            camera.hitstop(0.04)
             self._contact_cd = sprite.CONTACT_COOLDOWN
             sound.play('land')
             return

@@ -12,7 +12,7 @@ PLANT = 4
 
 GRAVITY = -2000.0
 JUMP_VY = 900.0
-MOVE_SPEED = 400.0
+MOVE_SPEED = 470.0
 FOOT_HALF_W = int(sprite.FOOT_HALF_W_SRC * sprite.DRAW_SCALE)
 HALF_H = int(sprite.PLAYER_FRAME * sprite.DRAW_SCALE) // 2
 
@@ -42,8 +42,11 @@ class Player:
         self._control_vx = 0.0
         self.died = False
         self._freeze_remaining = 0.0
+        self._trip_remaining = 0.0
 
     def handle_event(self, event):
+        if self._trip_remaining > 0.0:
+            return
         if event.type == pico2d.SDL_KEYDOWN:
             if event.key == pico2d.SDLK_SPACE and self.state not in (JUMP, BLAST, PLANT):
                 self.vy = JUMP_VY
@@ -64,6 +67,9 @@ class Player:
                     bomb.throw(self.x, self.y, self.flip)
                 self.state = PLANT
                 self.frame = 0.0
+
+    def trip(self, t):
+        self._trip_remaining = max(self._trip_remaining, t)
 
     def freeze(self, vx):
         self._freeze_remaining = sprite.PLAYER_FREEZE_TIME
@@ -107,6 +113,10 @@ class Player:
             if self.y < -300:
                 self._reset()
             return
+
+        if self._trip_remaining > 0.0:
+            self._trip_remaining = max(0.0, self._trip_remaining - frame_time)
+            keys = []
 
         if self.state == PLANT:
             left = pico2d.SDLK_LEFT in keys
@@ -338,13 +348,19 @@ class Player:
         self.state = IDLE
         self.frame = 0.0
         self.died = True
+        self._trip_remaining = 0.0
 
     def draw(self):
-        path, _ = sprite.SHEETS[_STATE_SHEET[self.state]]
         draw_y = self.y + camera.oy - sprite.FOOT_MARGIN * sprite.DRAW_SCALE
         tint = sprite.FROZEN_TINT if self._freeze_remaining > 0.0 else None
+        if self._trip_remaining > 0.0 and self.state != BLAST:
+            path, _ = sprite.SHEETS['player_blast']
+            frame_idx = 8
+        else:
+            path, _ = sprite.SHEETS[_STATE_SHEET[self.state]]
+            frame_idx = int(self.frame)
         sprite.draw_frame(
-            path, int(self.frame), sprite.PLAYER_SRC, sprite.PLAYER_SRC,
+            path, frame_idx, sprite.PLAYER_SRC, sprite.PLAYER_SRC,
             self.x + camera.ox, draw_y, self.flip, tint=tint,
             scale=sprite.PLAYER_FRAME * sprite.DRAW_SCALE / sprite.PLAYER_SRC
         )

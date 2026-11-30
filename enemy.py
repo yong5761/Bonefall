@@ -13,10 +13,10 @@ FROZEN = 3
 ENEMY_HALF_W = int(sprite.FOOT_HALF_W_SRC * sprite.DRAW_SCALE)
 HALF_H = int(sprite.PLAYER_FRAME * sprite.DRAW_SCALE) // 2
 
-ENEMY_WALK_SPEED = 200.0
+ENEMY_WALK_SPEED = 250.0
 COLLAPSE_FPS = 12.0
 REVIVE_FPS = 12.0
-COLLAPSE_TIME = 2.5
+COLLAPSE_TIME = 2.0
 WARNING_TIME = 0.5
 FALL_DURATION = 0.5
 FALL_SCALE_START = 2.0
@@ -34,7 +34,7 @@ class Enemy:
     SHEET_FALL = 'enemy_fall'
     FRAME_SRC = sprite.PLAYER_SRC
     ANIM_FPS = sprite.WALK_FPS
-    CONTACT_KNOCK = (420.0, 250.0)
+    CONTACT_KNOCK = (650.0, 320.0)
     CONTACT_HALF_W = 50.0
 
     def __init__(self, x, y):
@@ -130,6 +130,8 @@ class Enemy:
             if abs(p.y - self.y) > 90.0 * self.DRAW_SCALE_MULT: continue
             d = 1.0 if p.x >= self.x else -1.0
             p.receive_blast(d * self.CONTACT_KNOCK[0], self.CONTACT_KNOCK[1])
+            p.trip(sprite.TRIP_TIME)
+            camera.hitstop(0.04)
             self._contact_cd = sprite.CONTACT_COOLDOWN
             sound.play('land')
             return

@@ -18,7 +18,7 @@ class HeavyEnemy(Enemy):
     SHEET_FALL = 'heavy_fall'
     FRAME_SRC = 200
     ANIM_FPS = 16
-    CONTACT_KNOCK = (750.0, 320.0)
+    CONTACT_KNOCK = (900.0, 380.0)
     CONTACT_HALF_W = 90.0
 
     def __init__(self, x, y):

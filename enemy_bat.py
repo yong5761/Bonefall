@@ -16,7 +16,7 @@ class BatEnemy(Enemy):
     BOB_AMP = 12.0
     BOB_SPEED = 2.5
     TAKEOFF_SPEED = 220.0
-    CONTACT_KNOCK = (650.0, 300.0)
+    CONTACT_KNOCK = (750.0, 350.0)
     CONTACT_HALF_W = 60.0
 
     def __init__(self, x, y):
