@@ -44,6 +44,8 @@ _FIST_LAND_T      = 0.5
 _FIST_HAND2_DELAY = 0.35
 _FIST_HIT_HW      = 110
 _FIST_HIT_HH      = 160
+_FIST_LAUNCH_HW   = 220
+_FIST_LAUNCH_VY   = 1450.0
 
 _SWEEP_WARN_T = 0.6
 _SWEEP_SPEED  = 1400.0
@@ -186,7 +188,7 @@ class FrostWraith:
 
         # y spring target
         if self._in_vuln:
-            target_y = _VULN_Y
+            target_y = self._vuln_target_y()
             self._vuln_elapsed += frame_time
             if self._vuln_elapsed >= _VULN_TIME:
                 self._in_vuln = False
@@ -194,7 +196,7 @@ class FrostWraith:
         else:
             bob = _BOB_AMP * math.sin(
                 self._float_bob_t * 2.0 * math.pi * _BOB_HZ)
-            target_y = _FLOAT_Y + bob
+            target_y = self._float_target_y() + bob
 
         self._y_spring.update(target_y, frame_time)
         self.y = self._y_spring.value
@@ -311,15 +313,18 @@ class FrostWraith:
 
     def _impact(self, hit_x, surface_y):
         sound.play('explosion_push')
-        camera.shake(16, 0.3, 0, 1)
+        camera.shake(24, 0.4, 0, 1)
+        camera.hitstop(0.05)
+        blast_fx.spawn(hit_x, surface_y + 30, 2)
         fx.trigger_debris(hit_x, surface_y)
-        fx.trigger_dust_puff(hit_x, surface_y, 60)
+        fx.trigger_dust_puff(hit_x, surface_y, 120)
         self._slam_land_t = 0.0
         for p in game_world.get_players():
-            if (abs(p.x - hit_x) < _FIST_HIT_HW and
-                    p.y - _P_HALF_H <= surface_y + 40):
+            feet = p.y - _P_HALF_H
+            if (abs(p.x - hit_x) < _FIST_LAUNCH_HW and
+                    -10.0 <= feet - surface_y <= 60.0):
                 sign = 1.0 if p.x >= hit_x else -1.0
-                p.hazard_hit(sign * 900.0, 350.0)
+                p.hazard_hit(sign * 260.0, _FIST_LAUNCH_VY)
 
     def _start_hand2(self):
         self._hand2_active  = True
@@ -515,9 +520,10 @@ class FrostWraith:
 
     def _check_on_ground(self):
         feet_y = self.y - self.half_h
+        support = self.half_w * 0.4
         for tile in game_world.get_tiles():
-            if self.x + self.half_w <= tile.left_x:  continue
-            if self.x - self.half_w >= tile.right_x: continue
+            if self.x + support <= tile.left_x:  continue
+            if self.x - support >= tile.right_x: continue
             if abs(feet_y - tile.surface_y) <= 10:
                 return True
         return False
@@ -625,6 +631,17 @@ class FrostWraith:
             if best is None or tile.surface_y < best:
                 best = tile.surface_y
         return best if best is not None else 160.0
+
+    def _vuln_target_y(self):
+        surf = self._find_surface_below(self.x)
+        return (surf if surf is not None else self._find_arena_floor()) + 220.0
+
+    def _float_target_y(self):
+        players = game_world.get_players()
+        if not players:
+            return _FLOAT_Y
+        feet = players[0].y - _P_HALF_H
+        return min(900.0, max(_FLOAT_Y, feet + 460.0))
 
     def weak_zone(self):
         surf = self._find_surface_below(self.x)
