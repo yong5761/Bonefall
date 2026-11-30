@@ -50,7 +50,7 @@ for name,b in zip(names,balls):
     ballD=(bottom-cap_bot)*2*0.98  # approx
     width_ball=np.nonzero(al[bottom-150])[0]; 
     d_px=(np.nonzero(al.any(0))[0].max()-np.nonzero(al.any(0))[0].min())
-    s=52.0/d_px
+    s=48.0/d_px
     out[name]=dict(b=b,dist=dist,L=L,cap_top=cap_top,cx=cx,bottom=bottom,s=s)
 def frame(name,keep,flame_size,bright=0.0,scale=1.0,flick=0.0):
     o=out[name]; b=o['b'].copy()
@@ -63,7 +63,7 @@ def frame(name,keep,flame_size,bright=0.0,scale=1.0,flick=0.0):
     W,H=im.size
     im2=im.resize((max(1,round(W*s)),max(1,round(H*s))),Image.LANCZOS)
     canvas=Image.new('RGBA',(FR,FR))
-    ox=round(50-o['cx']*s); oy=round(92-o['bottom']*s)
+    ox=round(50-o['cx']*s); oy=round(88-o["bottom"]*s)
     canvas.alpha_composite(im2,(ox,oy))
     if flame_size>0:
         d=o['dist']; kept=np.isfinite(d)&(d<=keep*o['L'])
