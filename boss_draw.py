@@ -18,7 +18,9 @@ WHEEL_RADIUS   = 74
 WHEEL_OFFSETS  = ((-126, -76), (60, -76))   # (rear, front) — x: facing-dir is +
 ARM_MOUNT      = (122, 58)
 RIDER_OFFSET   = (0, 168)
-EYE_OFFSET     = (51, 21)
+RIDER_PATH     = 'assets/boss_rider.png'
+RIDER_CENTER_DY = 28
+EYE_OFFSET     = (94, 72)
 FURNACE_OFFSET = (110, 11)
 CHIMNEY_OFFSET = (-165, 140)
 SLAM_HIT_DEG   = -42
@@ -207,20 +209,14 @@ def _draw_wheel(bx, by, sign, idx, wheel_deg):
 def _draw_rider(boss, bx, by, sign, flip_s, tint):
     rx = int(bx + sign * RIDER_OFFSET[0])
     ry = int(by + RIDER_OFFSET[1])
-    state = boss.state
-    if state in (GROGGY, COLLAPSE):
-        path, _ = sprite.SHEETS['enemy_collapse']
-        frame   = int(boss.frame)
-    else:
-        path, _ = sprite.SHEETS['enemy_walk']
-        frame   = 0
-    img  = sprite.load(path)
-    out  = int(sprite.PLAYER_FRAME * sprite.DRAW_SCALE)
+    img = sprite.load(RIDER_PATH)
+    ang = 0.0
+    if boss.state in (GROGGY, COLLAPSE):
+        ang = math.radians(-25.0 * sign)
+        tint = tuple(int(c * 0.6) for c in tint)
     pico2d.SDL_SetTextureColorMod(img.texture, *tint)
-    img.clip_composite_draw(
-        frame * sprite.PLAYER_SRC, 0,
-        sprite.PLAYER_SRC, sprite.PLAYER_SRC,
-        0, flip_s, rx, ry, out, out)
+    img.clip_composite_draw(0, 0, img.w, img.h, ang, flip_s,
+                            rx, ry + RIDER_CENTER_DY, img.w, img.h)
     pico2d.SDL_SetTextureColorMod(img.texture, 255, 255, 255)
 
 
@@ -234,7 +230,7 @@ def _draw_eye(boss, bx, by, sign):
     pico2d.SDL_SetTextureBlendMode(img.texture, pico2d.SDL_BLENDMODE_ADD)
     pico2d.SDL_SetTextureColorMod(img.texture, 255, 60, 40)
     pico2d.SDL_SetTextureAlphaMod(img.texture, alpha)
-    img.clip_composite_draw(0, 0, 256, 256, 0, '', ex, ey, 70, 70)
+    img.clip_composite_draw(0, 0, 256, 256, 0, '', ex, ey, 54, 54)
     pico2d.SDL_SetTextureColorMod(img.texture, 255, 255, 255)
     pico2d.SDL_SetTextureAlphaMod(img.texture, 255)
     pico2d.SDL_SetTextureBlendMode(img.texture, pico2d.SDL_BLENDMODE_BLEND)
@@ -245,7 +241,7 @@ def _draw_guard_pips(boss, bx, by, sign, now_ms):
     rx     = bx + sign * RIDER_OFFSET[0]
     ry     = by + RIDER_OFFSET[1]
     base_x = int(rx)
-    base_y = int(ry + 120)
+    base_y = int(ry + 180)
     total  = sprite.BOSS_GUARD_HITS
     filled = boss._guard_count
     state  = boss.state

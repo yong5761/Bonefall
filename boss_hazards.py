@@ -9,12 +9,13 @@ import fx
 
 
 class FallingRock:
-    def __init__(self, x, knock_dir=None):
+    def __init__(self, x, knock_dir=None, kind='rock'):
         self.x = float(x)
+        self._kind = kind
         self.y = 1180.0
         self._knock_dir = knock_dir
         self._warn = sprite.BOSS_RAIN_WARN
-        self._spin_vel = random.uniform(4, 8) * random.choice([-1, 1])
+        self._spin_vel = 0.0 if kind == 'icicle' else random.uniform(3, 5) * random.choice([-1, 1])
         self._angle = 0.0
         self._surface_y = self._find_surface(x)
         game_world.add(self)
@@ -84,23 +85,22 @@ class FallingRock:
                 progress = 1.0 - self._warn / sprite.BOSS_RAIN_WARN
             else:
                 progress = 1.0
-            w = int(120 * (0.4 + 0.6 * progress))
+            w = int(170 * (0.4 + 0.6 * progress))
             h = max(1, w // 3)
-            alpha = int(80 + 120 * progress)
+            alpha = int(110 + 130 * progress)
             img = sprite.load('assets/shadow.png')
             pico2d.SDL_SetTextureAlphaMod(img.texture, alpha)
             img.draw(int(self.x + camera.ox),
                      int(self._surface_y + camera.oy + 10), w, h)
             pico2d.SDL_SetTextureAlphaMod(img.texture, 255)
         if self._warn <= 0:
-            path, _ = sprite.SHEETS['shot']
+            path = 'assets/icicle.png' if self._kind == 'icicle' else 'assets/rock.png'
             img = sprite.load(path)
-            size = int(16 * sprite.DRAW_SCALE * 2.2)
             pico2d.SDL_SetTextureColorMod(img.texture, *sprite.mul_tint(None))
-            img.clip_composite_draw(0, 0, 16, 16, self._angle, '',
+            img.clip_composite_draw(0, 0, img.w, img.h, self._angle, '',
                                     int(self.x + camera.ox),
                                     int(self.y + camera.oy),
-                                    size, size)
+                                    img.w, img.h)
             pico2d.SDL_SetTextureColorMod(img.texture, 255, 255, 255)
 
 
