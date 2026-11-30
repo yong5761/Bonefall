@@ -126,7 +126,7 @@ def draw(boss):
     _draw_fog_parts(d)
 
     # ── draw order: cloak → head → hands → fist ──────────────────────────
-    _draw_cloak(bx + crack_shake_x, cloak_y, cloak_ang, flip_s)
+    _draw_cloak(bx + crack_shake_x + sign * _CLOAK_OFF[0], cloak_y + _CLOAK_OFF[1], cloak_ang, flip_s)
 
     # Determine which head image to use
     state = boss.state
@@ -151,20 +151,14 @@ def draw(boss):
 
 # ── helper draws ──────────────────────────────────────────────────────────
 
-def _draw_cloak(bx, cloak_y, angle_deg, flip_s):
+def _draw_cloak(cx, cy, angle_deg, flip_s):
     img = sprite.load(_CLOAK_PATH)
-    # pivot at top-center: standard clip_composite_draw centers around (bx, cloak_y)
-    # so cloak_y is already the top-center; shift by half height
-    half_h = img.h // 2
-    # Rotate around top edge: shift center down by half_h, rotate, shift back
+    half_h = img.h / 2.0
     ang = math.radians(angle_deg)
-    # Center for rotation pivot at top of cloak:
-    # draw position offsets from pivot (top-center = bx, cloak_y+half_h in screen y)
-    pivot_y = int(cloak_y + img.h // 2)
-    # offset from center to draw center is (0, 0) since draw position IS center
-    # To rotate around TOP: draw at pivot, with half-height offset correction
-    draw_y = int(cloak_y + half_h * math.cos(ang))
-    draw_x = int(bx - half_h * math.sin(ang))
+    pivot_x = cx
+    pivot_y = cy + half_h
+    draw_x = int(pivot_x + half_h * math.sin(ang))
+    draw_y = int(pivot_y - half_h * math.cos(ang))
     pico2d.SDL_SetTextureColorMod(img.texture, *sprite.mul_tint(None))
     img.clip_composite_draw(0, 0, img.w, img.h, ang, flip_s,
                             draw_x, draw_y, img.w, img.h)

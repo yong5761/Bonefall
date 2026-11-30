@@ -21,8 +21,8 @@ _ATK_BREATH = 2
 _ATK_SWEEP  = 3
 
 _FLOAT_Y       = 720.0
-_VULN_Y        = 520.0
-_VULN_TIME     = 0.8
+_VULN_Y        = 380.0
+_VULN_TIME     = 1.6
 _RECOVER_TIME  = 1.0
 _GROUNDED_TIMES = (5.0, 5.0, 4.0)
 _COOLDOWNS      = (2.2, 1.7, 1.3)
