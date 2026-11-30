@@ -478,8 +478,7 @@ class Boss(Enemy):
             self._on_fell_off()
 
     def _on_fell_off(self):
-        if self._groggy_fall:
-            self._lives -= 1
+        self._lives -= 1
         self._groggy_fall = False
         if self._lives > 0:
             self.state            = GONE
