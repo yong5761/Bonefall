@@ -51,8 +51,8 @@ def _load_stage(idx):
     sprite.set_tile_tint(sprite.TILE_TINT_BY_BG.get(stage.get_bg_name(idx)))
     bomb.remove_active()
     game_world.clear()
-    for tile in stage.build_stage(idx):
-        game_world.add(tile)
+    for t in stage.build_stage(idx):
+        game_world.add(t)
     for mt in stage.build_moving(idx):
         game_world.add(mt)
     for c in stage.build_circles(idx):
