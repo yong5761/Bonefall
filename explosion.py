@@ -49,7 +49,11 @@ class Explosion:
             speed = sprite.BLAST_SPEED_SRC * sprite.DRAW_SCALE
             if self.blast_type == 2:
                 speed *= sprite.ICE_BLAST_MULT
-            t.receive_blast(nx * speed, ny * speed)
+            from frost_wraith import FrostWraith
+            if isinstance(t, FrostWraith):
+                t.receive_blast(nx * speed, ny * speed, self.blast_type)
+            else:
+                t.receive_blast(nx * speed, ny * speed)
             if self.blast_type == 2 and hasattr(t, 'freeze'):
                 t.freeze(nx * speed)
 

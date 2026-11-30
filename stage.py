@@ -29,6 +29,7 @@ _ENTITY_PREFIXES = {
     'H': 'heavy',
     'R': 'turret',
     'B': 'boss',
+    'I': 'wraith',
     'D': 'bridge',
     'F': 'bat',
     'W': 'cart',
@@ -50,6 +51,7 @@ _COORD_COUNTS = {
     'heavy': (2,),
     'turret': (2,),
     'boss': (2,),
+    'wraith': (2,),
     'bridge': (4,),
     'bat': (2,),
     'cart': (2,),
@@ -176,6 +178,8 @@ def _load_file(path):
             enemies.append(('R', nums[0], nums[1]))
         elif kind == 'boss':
             enemies.append(('B', nums[0], nums[1]))
+        elif kind == 'wraith':
+            enemies.append(('I', nums[0], nums[1]))
         elif kind == 'bridge':
             bridge_starts.append((nums[0], nums[1], nums[2], nums[3]))
         elif kind == 'bat':
@@ -241,7 +245,16 @@ def get_player_start(idx):
 
 
 def has_boss(idx):
-    return any(t == 'B' for t, x, y in _ENEMY_STARTS[idx])
+    return any(t in ('B', 'I') for t, x, y in _ENEMY_STARTS[idx])
+
+
+def get_boss_title(idx):
+    for t, x, y in _ENEMY_STARTS[idx]:
+        if t == 'B':
+            return '랩터 장군'
+        if t == 'I':
+            return '서리 망령'
+    return ''
 
 
 def get_bg_name(idx):
@@ -281,6 +294,9 @@ def build_enemies(idx=0):
         elif t == 'B':
             from boss import Boss
             result.append(Boss(x, y))
+        elif t == 'I':
+            from frost_wraith import FrostWraith
+            result.append(FrostWraith(x, y))
         elif t == 'F':
             from enemy_bat import BatEnemy
             result.append(BatEnemy(x, y))

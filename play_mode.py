@@ -94,7 +94,7 @@ def _load_stage(idx):
     _player._control_vx = 0.0
     _player.died = False
     if stage.has_boss(idx):
-        cinematic.start_letterbox(2.2, '랩터 장군')
+        cinematic.start_letterbox(2.2, stage.get_boss_title(idx))
         camera.shake(18, 0.6, 0, 1)
     _intro_elapsed = 0.0
     fx.clear_particles()

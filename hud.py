@@ -163,8 +163,8 @@ def _draw_gauge():
 def _draw_enemies_panel():
     sprite.load('assets/ui_panel.png').draw(960, 990)
     color = (0xEC, 0xE8, 0xE1)
-    from boss import Boss
-    bosses = [e for e in game_world.get_enemies() if isinstance(e, Boss)]
+    bosses = [e for e in game_world.get_enemies()
+              if getattr(e, 'IS_BOSS', False) and hasattr(e, '_lives')]
     if bosses:
         boss = bosses[0]
         lives = boss._lives
@@ -182,7 +182,8 @@ def _draw_enemies_panel():
         pico2d.SDL_SetTextureColorMod(skull.texture, 255, 255, 255)
         pico2d.SDL_SetTextureAlphaMod(skull.texture, 255)
         return
-    left = sum(1 for e in game_world.get_enemies() if not isinstance(e, Boss))
+    left = sum(1 for e in game_world.get_enemies()
+               if not (getattr(e, 'IS_BOSS', False) and hasattr(e, '_lives')))
     if 0 < left <= 5:
         skull = sprite.load('assets/ui_skull.png')
         start = 960 - (left - 1) * 17
@@ -193,8 +194,8 @@ def _draw_enemies_panel():
 
 
 def _draw_boss_lives():
-    from boss import Boss
-    bosses = [e for e in game_world.get_enemies() if isinstance(e, Boss)]
+    bosses = [e for e in game_world.get_enemies()
+              if getattr(e, 'IS_BOSS', False) and hasattr(e, '_lives')]
     if not bosses:
         return
     boss = bosses[0]

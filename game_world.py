@@ -42,7 +42,8 @@ def get_tiles():
 
 def get_enemies():
     from enemy import Enemy
-    return [obj for obj in _objects if isinstance(obj, Enemy)]
+    from frost_wraith import FrostWraith
+    return [obj for obj in _objects if isinstance(obj, (Enemy, FrostWraith))]
 
 
 def get_bombs():
@@ -64,8 +65,9 @@ def draw_tiles():
 
 def draw_enemies():
     from enemy import Enemy
+    from frost_wraith import FrostWraith
     for obj in _objects:
-        if isinstance(obj, Enemy):
+        if isinstance(obj, (Enemy, FrostWraith)):
             obj.draw()
 
 
