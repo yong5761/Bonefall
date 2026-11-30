@@ -20,6 +20,10 @@ class CartEnemy(Enemy):
 
     def _update_walk(self, frame_time):
         if self._pausing:
+            if not self._on_ground():
+                self._pausing = False
+                self._enter_fall_grounded()
+                return
             self._pause_elapsed += frame_time
             if self._pause_elapsed >= self.CART_PAUSE:
                 self._pausing = False
