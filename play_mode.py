@@ -165,12 +165,15 @@ def update():
         _load_stage(_stage_idx)
     elif not transition.active():
         levers = game_world.get_levers()
-        enemies_cleared = not game_world.get_enemies()
-        if (enemies_cleared and not _enemies_were_cleared
+        enemies = game_world.get_enemies()
+        enemies_cleared = not enemies
+        all_doomed = bool(enemies) and all(
+            getattr(e, '_below_threshold', False) for e in enemies)
+        if (all_doomed and not _enemies_were_cleared
                 and _had_non_boss_enemies and not stage.has_boss(_stage_idx)):
-            camera.slowmo(0.6, 0.25)
+            camera.slowmo(0.7, 0.3)
             sound.play('bone_collapse')
-        _enemies_were_cleared = enemies_cleared
+            _enemies_were_cleared = True
         if levers:
             stage_done = enemies_cleared and any(lv.state == lever.PULLED for lv in levers)
         else:
