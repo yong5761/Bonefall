@@ -160,3 +160,15 @@ def draw_shockwaves():
     for obj in _objects:
         if isinstance(obj, Shockwave):
             obj.draw()
+
+
+def get_barrels():
+    from barrel import Barrel
+    return [obj for obj in _objects if isinstance(obj, Barrel)]
+
+
+def draw_barrels():
+    from barrel import Barrel
+    for obj in _objects:
+        if isinstance(obj, Barrel):
+            obj.draw()

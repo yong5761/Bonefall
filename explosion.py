@@ -32,7 +32,8 @@ class Explosion:
 
     def _apply_knockback(self):
         targets = (game_world.get_players() + game_world.get_enemies()
-                   + game_world.get_levers() + game_world.get_switches())
+                   + game_world.get_levers() + game_world.get_switches()
+                   + game_world.get_barrels())
         for t in targets:
             dx = t.x - self.x
             dy = t.y - self.y

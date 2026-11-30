@@ -57,6 +57,8 @@ def _load_stage(idx):
         game_world.add(cn)
     for pd in stage.build_pads(idx):
         game_world.add(pd)
+    for ba in stage.build_barrels(idx):
+        game_world.add(ba)
     for pi in stage.build_pipes(idx):
         game_world.add(pi)
     game_world.set_player(_player)
@@ -157,6 +159,7 @@ def render():
     game_world.draw_switches()
     game_world.draw_cannons()
     game_world.draw_pads()
+    game_world.draw_barrels()
     game_world.draw_pipes()
     fx.draw_all_shadows()
     game_world.draw_enemies()
