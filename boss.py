@@ -217,7 +217,9 @@ class Boss(Enemy):
         if random.random() < rain_chance:
             return _ATK_RAIN
 
-        if phase >= 1 and (feet_diff > 40 or self._gap_to(p.x)) and random.random() < 0.6:
+        if self._gap_to(p.x) and random.random() < 0.85:
+            return _ATK_LEAP
+        if phase >= 1 and feet_diff > 40 and random.random() < 0.6:
             return _ATK_LEAP
 
         if feet_diff <= 40:
