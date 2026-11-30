@@ -386,7 +386,7 @@ class Boss(Enemy):
 
     def _start_drop_in(self):
         self._respawn_count += 1
-        self.x        = (1920.0 - self._init_x) if self._respawn_count % 2 == 1 else self._init_x
+        self.x        = sprite.BOSS_DROP_XS[(self._respawn_count - 1) % len(sprite.BOSS_DROP_XS)]
         self.y        = 1180.0
         self._drop_vy = 0.0
         self.flip     = self.x > 960
