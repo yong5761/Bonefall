@@ -79,3 +79,9 @@ def row(idx_base,n,y):
 row(0,4,0); row(4,3,160); row(12,5,320); row(16,3,480); row(0,1,640)
 for k in range(4): pv.alpha_composite(sheet.crop(((8+k)*T,0,(9+k)*T,T)).resize((2*T,2*T)),(800+k*2*T,640) if 800+k*160<1280 else (0,0))
 pv.save('tiles_preview.png')
+_fin=Image.open('tiles_final.png')
+_out=Image.new('RGBA',_fin.size)
+for _i in range(20):
+    _t=_fin.crop((_i*80,4,_i*80+80,80)).resize((80,80),Image.LANCZOS)
+    _out.paste(_t,(_i*80,0))
+_out.save('tiles_final.png')
