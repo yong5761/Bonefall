@@ -62,7 +62,7 @@ class Enemy:
         self.y = float(y) + (self.half_h - HALF_H)
         tiles = game_world.get_tiles()
         self._fade_threshold_y = min((t.surface_y for t in tiles), default=0.0)
-        self._contact_cd = 0.0
+        self._contact_cd = sprite.SPAWN_CONTACT_GRACE
 
     def receive_blast(self, vx, vy):
         vx *= self.BLAST_MULT
