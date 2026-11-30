@@ -6,6 +6,7 @@ from enemy import Enemy, WALK
 
 
 class BatEnemy(Enemy):
+    IS_FLYING = True
     SHEET_WALK = 'bat_fly'
     SHEET_COLLAPSE = 'bat_collapse'
     SHEET_FALL = 'bat_fall'

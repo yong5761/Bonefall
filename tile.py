@@ -51,6 +51,8 @@ def update_conveyors(frame_time):
                 continue
             if getattr(obj, 'IS_BOSS', False):
                 continue
+            if getattr(obj, 'IS_FLYING', False) and getattr(obj, 'state', 0) == 0:
+                continue
             if isinstance(obj, _Enemy) and obj.state == _ENEMY_WALK:
                 continue
             hw = 1.0
@@ -201,6 +203,8 @@ def _carry_riders(old_left, old_right, old_surface, dx, dy):
               + game_world.get_bombs() + game_world.get_barrels())
     for obj in riders:
         if getattr(obj, 'IS_BOSS', False):
+            continue
+        if getattr(obj, 'IS_FLYING', False) and getattr(obj, 'state', 0) == 0:
             continue
         if isinstance(obj, _Bomb):
             feet_y = obj.y - bomb_half
