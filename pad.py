@@ -36,7 +36,7 @@ class Pad:
                     + game_world.get_bombs()):
             if getattr(obj, 'IS_BOSS', False):
                 continue
-            if isinstance(obj, _enemy.Enemy) and obj.state == _enemy.WALK:
+            if isinstance(obj, _enemy.Enemy):
                 continue
             if abs(obj.x - self.x) > half_w:
                 continue
