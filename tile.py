@@ -186,10 +186,25 @@ def _carry_riders(old_left, old_right, old_surface, dx, dy):
         return
     half_h = int(sprite.PLAYER_FRAME * sprite.DRAW_SCALE) // 2
     bomb_half = int(sprite.PLAYER_FRAME * sprite.DRAW_SCALE) // 4
+    foot_half_w = int(sprite.FOOT_HALF_W_SRC * sprite.DRAW_SCALE)
     from bomb import Bomb as _Bomb
-    for obj in game_world.get_players() + game_world.get_enemies() + game_world.get_bombs():
-        feet_y = obj.y - (bomb_half if isinstance(obj, _Bomb) else half_h)
-        if abs(feet_y - old_surface) <= 6 and old_left < obj.x < old_right:
+    import barrel as _barrel
+    from barrel import Barrel as _Barrel
+    riders = (game_world.get_players() + game_world.get_enemies()
+              + game_world.get_bombs() + game_world.get_barrels())
+    for obj in riders:
+        if getattr(obj, 'IS_BOSS', False):
+            continue
+        if isinstance(obj, _Bomb):
+            feet_y = obj.y - bomb_half
+            hw = 1
+        elif isinstance(obj, _Barrel):
+            feet_y = obj.y - _barrel.HALF_H
+            hw = _barrel.HALF_W
+        else:
+            feet_y = obj.y - getattr(obj, 'half_h', half_h)
+            hw = getattr(obj, 'half_w', foot_half_w)
+        if abs(feet_y - old_surface) <= 6 and obj.x + hw > old_left and obj.x - hw < old_right:
             obj.x += dx
             obj.y += dy
 
