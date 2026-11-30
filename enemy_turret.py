@@ -3,7 +3,7 @@ import pico2d
 import sprite
 import camera
 import game_world
-from enemy import Enemy
+from enemy import Enemy, COLLAPSE, FALL
 
 _BASE    = 'assets/cannon_base.png'
 _BARREL  = 'assets/cannon_barrel.png'
@@ -32,6 +32,10 @@ class TurretEnemy(Enemy):
         self._fire_timer = 0.0
         self._telegraphing = False
         self._telegraph_timer = 0.0
+
+    def receive_blast(self, vx, vy):
+        self.BLAST_MULT = 1.0 if self.state in (COLLAPSE, FALL) else 0.0
+        super().receive_blast(vx, vy)
 
     def _update_walk(self, frame_time):
         if not self._on_ground():
