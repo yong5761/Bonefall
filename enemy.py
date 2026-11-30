@@ -8,6 +8,7 @@ import sound
 WALK = 0
 COLLAPSE = 1
 FALL = 2
+SUPPORT_RATIO = 0.45
 FROZEN = 3
 
 ENEMY_HALF_W = int(sprite.FOOT_HALF_W_SRC * sprite.DRAW_SCALE)
@@ -212,8 +213,9 @@ class Enemy:
         self.y += self.vy * frame_time
         prev_feet = prev_y - self.half_h
         curr_feet = self.y - self.half_h
+        sup = self.half_w * SUPPORT_RATIO
         for tile in game_world.get_tiles():
-            if self.x + self.half_w <= tile.left_x or self.x - self.half_w >= tile.right_x:
+            if self.x + sup <= tile.left_x or self.x - sup >= tile.right_x:
                 continue
             if prev_feet >= tile.surface_y and curr_feet <= tile.surface_y:
                 self.y = tile.surface_y + self.half_h
@@ -243,8 +245,9 @@ class Enemy:
 
     def _on_ground(self):
         feet_y = self.y - self.half_h
+        sup = self.half_w * SUPPORT_RATIO
         for tile in game_world.get_tiles():
-            if self.x + self.half_w <= tile.left_x or self.x - self.half_w >= tile.right_x:
+            if self.x + sup <= tile.left_x or self.x - sup >= tile.right_x:
                 continue
             if abs(feet_y - tile.surface_y) <= 4:
                 return True
