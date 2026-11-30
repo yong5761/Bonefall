@@ -7,7 +7,7 @@ import pico2d
 import sprite
 import camera
 from boss import (TELL, CHARGE, SLAM_AIR, GROGGY, GONE, DROP_IN,
-                  FALL, COLLAPSE, WALK,
+                  FALL, COLLAPSE, WALK, LEAP_AIR,
                   _ATK_CHARGE, _ATK_SLAM, _ATK_BONE)
 
 # ── 교체 지점 ──────────────────────────────────────────────────────────────
@@ -78,9 +78,18 @@ def draw(boss):
     sign   = -1 if boss.flip else 1
     flip_s = 'h' if boss.flip else ''
 
-    flash      = boss._guard_flash_t < sprite.FLASH_TIME
-    body_tint  = sprite.mul_tint((255, 240, 200) if flash else None)
-    rider_tint = sprite.mul_tint(None)
+    flash = boss._guard_flash_t < sprite.FLASH_TIME
+    if flash:
+        body_tint  = sprite.mul_tint((255, 240, 200))
+        rider_tint = sprite.mul_tint(None)
+    elif boss._rage_t > 0:
+        blink_on   = int(now / 100) % 2 == 0
+        rage_tint  = (255, 110, 90) if blink_on else None
+        body_tint  = sprite.mul_tint(rage_tint)
+        rider_tint = sprite.mul_tint(rage_tint)
+    else:
+        body_tint  = sprite.mul_tint(None)
+        rider_tint = sprite.mul_tint(None)
 
     # ── 상태별 파라미터 (각도는 모두 도 단위) ───────────────────────────────
     bob_y    = 0.0
@@ -110,7 +119,7 @@ def draw(boss):
         body_ang = -8.0 * sign
         arm_ang  = 0.0
 
-    elif state == SLAM_AIR:
+    elif state in (SLAM_AIR, LEAP_AIR):
         arm_ang = 70.0
 
     elif state in (GROGGY, COLLAPSE):

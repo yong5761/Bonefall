@@ -17,10 +17,13 @@ SLAM_AIR = 12
 GROGGY   = 13
 GONE     = 14
 DROP_IN  = 15
+LEAP_AIR = 16
 
 _ATK_CHARGE = 0
 _ATK_SLAM   = 1
 _ATK_BONE   = 2
+_ATK_RAIN   = 3
+_ATK_LEAP   = 4
 
 _P_HALF_H  = int(sprite.PLAYER_FRAME * sprite.DRAW_SCALE) // 2
 _P_FOOT_HW = int(sprite.FOOT_HALF_W_SRC * sprite.DRAW_SCALE)
@@ -105,6 +108,9 @@ class Boss(Enemy):
         self._drop_vy           = 0.0
         self._slam_land_t       = 999.0
         self._groggy_fall       = False
+        self._rage_t            = 0.0
+        self._leap_vx           = 0.0
+        self._double_slammed    = False
 
     # ------------------------------------------------------------------ blast
     def receive_blast(self, vx, vy):
@@ -141,6 +147,7 @@ class Boss(Enemy):
     def update(self, frame_time):
         self._guard_flash_t += frame_time
         self._slam_land_t   += frame_time
+        self._rage_t = max(0.0, self._rage_t - frame_time)
 
         if self.state not in (FALL, GONE, DROP_IN) and self._guard_count > 0:
             self._guard_reset_timer += frame_time
@@ -150,7 +157,7 @@ class Boss(Enemy):
 
         # 가드 살짝 밀림 — GROGGY/FALL/GONE/DROP_IN/SLAM_AIR 제외
         if (self._guard_slide_vx != 0.0 and
-                self.state not in (FALL, GONE, DROP_IN, SLAM_AIR, GROGGY)):
+                self.state not in (FALL, GONE, DROP_IN, SLAM_AIR, LEAP_AIR, GROGGY)):
             self._guard_slide_prog += frame_time / sprite.BLAST_DECAY
             ratio = max(0.0, 1.0 - self._guard_slide_prog)
             if ratio <= 0.0:
@@ -162,6 +169,7 @@ class Boss(Enemy):
         elif self.state == TELL:     self._update_tell(frame_time)
         elif self.state == CHARGE:   self._update_charge(frame_time)
         elif self.state == SLAM_AIR: self._update_slam_air(frame_time)
+        elif self.state == LEAP_AIR: self._update_leap_air(frame_time)
         elif self.state == GROGGY:   self._update_groggy(frame_time)
         elif self.state == GONE:     self._update_gone(frame_time)
         elif self.state == DROP_IN:  self._update_drop_in(frame_time)
@@ -192,25 +200,31 @@ class Boss(Enemy):
             self.x    = prev_x
             self.flip = not self.flip
 
+    def _phase(self):
+        return 3 - self._lives
+
     def _choose_attack(self):
         players = game_world.get_players()
         if not players:
             return _ATK_SLAM
-        p  = players[0]
-        dx = abs(self.x - p.x)
+        p         = players[0]
+        dx        = abs(self.x - p.x)
         feet_diff = abs((self.y - self.half_h) - (p.y - _P_HALF_H))
+        phase     = self._phase()
+
+        rain_chance = 0.20 if phase == 0 else 0.25
+        if random.random() < rain_chance:
+            return _ATK_RAIN
+
+        if phase >= 1 and feet_diff > 40 and random.random() < 0.6:
+            return _ATK_LEAP
 
         if feet_diff <= 40:
             if dx >= 500:
-                atk = _ATK_CHARGE if random.random() < 0.6 else _ATK_SLAM
+                return _ATK_CHARGE if random.random() < 0.6 else _ATK_SLAM
             else:
-                atk = _ATK_SLAM   if random.random() < 0.7 else _ATK_CHARGE
-        else:
-            atk = _ATK_BONE if self._lives <= 2 else _ATK_SLAM
-
-        if self._lives <= 2 and random.random() < 0.3:
-            atk = _ATK_BONE
-        return atk
+                return _ATK_SLAM if random.random() < 0.7 else _ATK_CHARGE
+        return _ATK_BONE
 
     # ---------------------------------------------------------------- TELL
     def _update_tell(self, frame_time):
@@ -220,7 +234,9 @@ class Boss(Enemy):
         self._tell_elapsed += frame_time
         tell_time = {_ATK_CHARGE: sprite.BOSS_CHARGE_TELL,
                      _ATK_SLAM:   sprite.BOSS_SLAM_TELL,
-                     _ATK_BONE:   sprite.BOSS_BONE_TELL}[self._next_attack]
+                     _ATK_BONE:   sprite.BOSS_BONE_TELL,
+                     _ATK_RAIN:   sprite.BOSS_RAIN_TELL,
+                     _ATK_LEAP:   sprite.BOSS_LEAP_TELL}[self._next_attack]
         if self._tell_elapsed >= tell_time:
             self._enter_attack()
 
@@ -230,12 +246,24 @@ class Boss(Enemy):
             self._charge_elapsed = 0.0
             self._charge_hit     = False
         elif self._next_attack == _ATK_SLAM:
-            self.state = SLAM_AIR
-            self.vy    = sprite.BOSS_SLAM_JUMP_VY
-        else:
+            self.state            = SLAM_AIR
+            self.vy               = sprite.BOSS_SLAM_JUMP_VY
+            self._double_slammed  = False
+        elif self._next_attack == _ATK_BONE:
             self._fire_bones()
             self.state             = WALK
             self._cooldown_elapsed = 0.0
+        elif self._next_attack == _ATK_RAIN:
+            from boss_hazards import RockRain
+            players = game_world.get_players()
+            tx = players[0].x if players else 960.0
+            RockRain(sprite.BOSS_RAIN_COUNT[self._phase()], tx)
+            camera.shake(10, 0.4, 0, 1)
+            sound.play('explosion_push')
+            self.state             = WALK
+            self._cooldown_elapsed = 0.0
+        elif self._next_attack == _ATK_LEAP:
+            self._start_leap()
 
     # ---------------------------------------------------------------- CHARGE
     def _update_charge(self, frame_time):
@@ -312,8 +340,13 @@ class Boss(Enemy):
         self._slam_land_t = 0.0
         for d in (-1, 1):
             game_world.add(Shockwave(self.x + d * sprite.BOSS_BODY_HALF_W, surface_y, d))
-        self.state             = WALK
-        self._cooldown_elapsed = 0.0
+        if self._phase() >= 2 and not self._double_slammed:
+            self._double_slammed = True
+            self.state = SLAM_AIR
+            self.vy    = sprite.BOSS_SLAM_JUMP_VY
+        else:
+            self.state             = WALK
+            self._cooldown_elapsed = 0.0
 
     # ---------------------------------------------------------------- GROGGY
     def _update_groggy(self, frame_time):
@@ -379,6 +412,14 @@ class Boss(Enemy):
         self.state             = WALK
         self._cooldown_elapsed = 0.0
         self.frame             = 0.0
+        if self._lives < 3:
+            self._rage_t = sprite.BOSS_RAGE_TIME
+            camera.shake(18, 0.6, 0, 1)
+            sound.play('explosion_push')
+            from boss_hazards import RockRain
+            players = game_world.get_players()
+            tx = players[0].x if players else 960.0
+            RockRain(sprite.BOSS_RAIN_COUNT[self._phase()], tx)
 
     def _enter_fall_grounded(self):
         self._groggy_fall = (self.state == GROGGY)
@@ -439,6 +480,52 @@ class Boss(Enemy):
         else:
             game_world.remove(self)
 
+    # ---------------------------------------------------------------- LEAP
+    def _start_leap(self):
+        players = game_world.get_players()
+        if not players:
+            self.state             = WALK
+            self._cooldown_elapsed = 0.0
+            return
+        p  = players[0]
+        tx = p.x
+        for _ in range(30):
+            if self._ground_at_x(tx):
+                break
+            tx += 40 if tx < self.x else -40
+        else:
+            self.state             = WALK
+            self._cooldown_elapsed = 0.0
+            return
+        t              = 2.0 * sprite.BOSS_LEAP_VY / 2000.0
+        self._leap_vx  = (tx - self.x) / t
+        self.vy        = sprite.BOSS_LEAP_VY
+        self.flip      = tx < self.x
+        self.state     = LEAP_AIR
+
+    def _update_leap_air(self, frame_time):
+        self.vy    += GRAVITY * frame_time
+        self.x     += self._leap_vx * frame_time
+        prev_y      = self.y
+        self.y     += self.vy * frame_time
+        if self.vy <= 0:
+            prev_feet = prev_y - self.half_h
+            curr_feet = self.y  - self.half_h
+            for tile in game_world.get_tiles():
+                if self.x + self.half_w <= tile.left_x:
+                    continue
+                if self.x - self.half_w >= tile.right_x:
+                    continue
+                if prev_feet >= tile.surface_y and curr_feet <= tile.surface_y:
+                    self.y         = tile.surface_y + self.half_h
+                    self.vy        = 0.0
+                    self._leap_vx  = 0.0
+                    self._slam_land(tile.surface_y)
+                    return
+        if self.y < self._fade_threshold_y:
+            self._leap_vx = 0.0
+            self._enter_fall_grounded()
+
     # ---------------------------------------------------------------- 뼈 던지기
     def _fire_bones(self):
         players = game_world.get_players()
@@ -452,13 +539,16 @@ class Boss(Enemy):
         import boss_draw
         from shot import Shot
         fire_x, fire_y = boss_draw.rider_head(self)
-        if self._lives <= 1:
-            for off in (-math.radians(10), 0.0, math.radians(10)):
-                game_world.add(Shot(fire_x, fire_y, base + off,
-                                    speed=sprite.BOSS_BONE_SPEED,
-                                    gravity=sprite.BOSS_BONE_GRAVITY))
+        phase = self._phase()
+        if phase >= 2:
+            offsets = (-math.radians(20), -math.radians(10), 0.0,
+                       math.radians(10), math.radians(20))
+        elif phase >= 1:
+            offsets = (-math.radians(10), 0.0, math.radians(10))
         else:
-            game_world.add(Shot(fire_x, fire_y, base,
+            offsets = (0.0,)
+        for off in offsets:
+            game_world.add(Shot(fire_x, fire_y, base + off,
                                 speed=sprite.BOSS_BONE_SPEED,
                                 gravity=sprite.BOSS_BONE_GRAVITY))
         sound.play('throw')
