@@ -11,8 +11,12 @@ const head = (s, eyebrow, title) => {
   s.addText(eyebrow,{x:0.5,y:0.32,w:6,h:0.25,fontFace:BF,fontSize:11,bold:true,color:ACC,margin:0,isTextBox:true});
   s.addText(title,{x:0.5,y:0.56,w:9,h:0.6,fontFace:HF,fontSize:30,color:TXT,margin:0,isTextBox:true});
 };
-// slide 1
+// cover
 let s=pres.addSlide(); s.background={color:BG};
+s.addImage({path:'cover.png',x:0,y:0,w:10,h:5.625});
+s.addText('3차 발표 · 게임공학과 2019182041 최승용',{x:0.5,y:5.05,w:9,h:0.35,fontFace:BF,fontSize:13,color:TXT,align:'center',margin:0,isTextBox:true});
+// slide 1
+s=pres.addSlide(); s.background={color:BG};
 head(s,'게임 소개','Bonefall');
 s.addText('폭발로 적을 밀어 구덩이에 떨어뜨리는 단일 화면 퍼즐 플랫폼 액션',{x:0.5,y:1.14,w:5.2,h:0.3,fontFace:BF,fontSize:11,color:MUTED,margin:0,isTextBox:true});
 const rules=[['폭발은 피해를 주지 않는다','범위 안의 적을 밀거나 당기거나 얼릴 뿐이다'],['적은 화면 밖으로 떨어져야 처치된다','장치와 지형을 이용해 구덩이로 보낸다'],['나도 같은 폭발에 밀린다','적에게 닿아도 넘어지고 밀려난다']];
@@ -48,18 +52,4 @@ const labels=S.daily.map(d=>{const [y,m,dd]=d[0].split('-');return `${+m}/${+dd}
 s.addChart(pres.charts.BAR,[{name:'커밋 수',labels,values:S.daily.map(d=>d[1])}],{x:0.5,y:2.5,w:9,h:2.6,barDir:'col',chartColors:[ACC],showValue:true,dataLabelPosition:'outEnd',dataLabelColor:TXT,dataLabelFontSize:8,dataLabelFontFace:BF,catAxisLabelColor:MUTED,catAxisLabelFontSize:8,catAxisLabelFontFace:BF,valAxisLabelColor:MUTED,valAxisLabelFontSize:8,valAxisHidden:true,valGridLine:{color:'2C3A49',size:0.5},catGridLine:{style:'none'},showLegend:false,showTitle:true,title:'일별 커밋 수',titleColor:TXT,titleFontSize:11,titleFontFace:BF,catAxisLineShow:false,barGapWidthPct:40});
 foot(s,'Git 통계 (audit.py 보고서 기준)');
 s.addNotes(`개발은 11월 2일에 시작해 30일 동안 진행했고 총 커밋은 ${S.total}회입니다. 기능을 붙이고 다듬은 날에 커밋이 몰려 있습니다.`);
-// slide 3
-s=pres.addSlide(); s.background={color:BG};
-head(s,'게임 시연','시연 영상 (1분 30초)');
-s.addImage({path:'shot_boss.png',x:0.5,y:1.3,w:5.6,h:3.12});
-s.addShape(pres.shapes.OVAL,{x:2.85,y:2.41,w:0.9,h:0.9,fill:{color:ACC,transparency:10},line:{color:ACC}});
-s.addShape(pres.ShapeType.triangle,{x:3.08,y:2.64,w:0.46,h:0.42,fill:{color:BG},line:{color:BG},rotate:90});
-const flow=[['0:00','게임 소개와 조작'],['0:20','Git 개발 통계'],['0:30','광산·레일 장치 퍼즐'],['0:50','10스테이지 보스 랩터 장군'],['1:05','얼음·기관실 스테이지'],['1:15','최종 보스 서리 망령']];
-flow.forEach((f,i)=>{const y=1.3+i*0.52;
-  s.addShape(pres.shapes.ROUNDED_RECTANGLE,{x:6.4,y,w:3.1,h:0.44,fill:{color:CARD},rectRadius:0.05,line:{color:CARD}});
-  s.addText([{text:f[0]+'  ',options:{bold:true,color:ACC}},{text:f[1],options:{color:TXT}}],{x:6.55,y,w:2.9,h:0.44,fontFace:BF,fontSize:11,valign:'middle',margin:0,isTextBox:true});
-});
-s.addText('영상 링크는 e-class 제출 페이지에 함께 올림',{x:0.5,y:4.55,w:5.6,h:0.25,fontFace:BF,fontSize:10,color:MUTED,margin:0,isTextBox:true});
-foot(s,'시연');
-s.addNotes('시연 영상 구성: 게임 소개, Git 통계, 장치 퍼즐, 보스 두 종.');
 pres.writeFile({fileName:OUT}).then(()=>console.log('ok',OUT));
