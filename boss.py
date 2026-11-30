@@ -82,6 +82,7 @@ class Shockwave:
 
 
 class Boss(Enemy):
+    IS_BOSS         = True
     DRAW_SCALE_MULT = sprite.BOSS_DRAW_SCALE_MULT
     WALK_SPEED      = ENEMY_WALK_SPEED * sprite.BOSS_WALK_RATIO
     CONTACT_KNOCK   = (0.0, 0.0)

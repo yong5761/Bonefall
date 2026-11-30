@@ -34,6 +34,8 @@ class Pad:
         half_w = PAD_W * sprite.DRAW_SCALE / 2.0
         for obj in (game_world.get_players() + game_world.get_enemies()
                     + game_world.get_bombs()):
+            if getattr(obj, 'IS_BOSS', False):
+                continue
             if abs(obj.x - self.x) > half_w:
                 continue
             if getattr(obj, 'vy', 1.0) > 0.0:
