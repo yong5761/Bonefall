@@ -38,7 +38,8 @@ class Explosion:
             dx = t.x - self.x
             dy = t.y - self.y
             dist = (dx * dx + dy * dy) ** 0.5
-            if dist > RADIUS:
+            reach = RADIUS + getattr(t, 'BLAST_REACH_BONUS', 0.0)
+            if dist > reach:
                 continue
             if dist < 1.0:
                 nx, ny = 0.0, 1.0

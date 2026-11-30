@@ -47,7 +47,7 @@ class FallingRock:
         for p in game_world.get_players():
             if math.hypot(p.x - self.x, p.y - self.y) < sprite.BOSS_RAIN_HIT_R:
                 d = self._dir_for(p.x)
-                p.receive_blast(d * sprite.BOSS_RAIN_KNOCK[0], sprite.BOSS_RAIN_KNOCK[1])
+                p.hazard_hit(d * sprite.BOSS_RAIN_KNOCK[0], sprite.BOSS_RAIN_KNOCK[1])
                 camera.shake(8, 0.15, 0, 1)
                 fx.trigger_debris(self.x, self.y)
                 game_world.remove(self)

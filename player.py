@@ -43,6 +43,14 @@ class Player:
         self.died = False
         self._freeze_remaining = 0.0
         self._trip_remaining = 0.0
+        self._hazard_grace = 0.0
+
+    def hazard_hit(self, vx, vy):
+        if self._hazard_grace > 0.0:
+            return False
+        self.receive_blast(vx, vy)
+        self._hazard_grace = sprite.HAZARD_GRACE
+        return True
 
     def handle_event(self, event):
         if self._trip_remaining > 0.0:
@@ -91,6 +99,7 @@ class Player:
         camera.shake(20, sprite.BLAST_DECAY, sdx, sdy)
 
     def update(self, frame_time, keys):
+        self._hazard_grace = max(0.0, self._hazard_grace - frame_time)
         if self._freeze_remaining > 0.0:
             self._freeze_remaining -= frame_time
             if self._freeze_remaining <= 0.0:

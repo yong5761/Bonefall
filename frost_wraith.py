@@ -25,7 +25,7 @@ _VULN_Y        = 380.0
 _VULN_TIME     = 1.6
 _RECOVER_TIME  = 1.0
 _GROUNDED_TIMES = (5.0, 5.0, 4.0)
-_COOLDOWNS      = (2.2, 1.7, 1.3)
+_COOLDOWNS      = (3.0, 2.0, 1.4)
 _CRACK_INVULN   = 0.4
 _FLOAT_SPEED    = 160.0
 _FLOAT_X_MIN    = 300.0
@@ -34,10 +34,10 @@ _BOB_AMP        = 12.0
 _BOB_HZ         = 1.2
 
 _GRAVITY       = -2000.0
-_RAIN_COUNTS   = (5, 7, 9)
+_RAIN_COUNTS   = (3, 5, 7)
 _RAIN_INTERVAL = 0.18
 
-_FIST_TRACK_T     = 0.7
+_FIST_TRACK_T     = 0.9
 _FIST_PAUSE_T     = 0.15
 _FIST_SPEED       = 2200.0
 _FIST_LAND_T      = 0.5
@@ -64,6 +64,7 @@ _P_HALF_H = int(sprite.PLAYER_FRAME * sprite.DRAW_SCALE) // 2
 
 class FrostWraith:
     IS_BOSS = True
+    BLAST_REACH_BONUS = 120.0
 
     def __init__(self, x, y):
         self.x           = float(x)
@@ -81,7 +82,7 @@ class FrostWraith:
 
         self._in_vuln       = False
         self._vuln_elapsed  = 0.0
-        self._cooldown_elapsed = 0.0
+        self._cooldown_elapsed = -2.5
 
         self._attack     = None
         self._atk_phase  = 0
@@ -318,7 +319,7 @@ class FrostWraith:
             if (abs(p.x - hit_x) < _FIST_HIT_HW and
                     p.y - _P_HALF_H <= surface_y + 40):
                 sign = 1.0 if p.x >= hit_x else -1.0
-                p.receive_blast(sign * 900.0, 350.0)
+                p.hazard_hit(sign * 900.0, 350.0)
 
     def _start_hand2(self):
         self._hand2_active  = True
@@ -435,7 +436,7 @@ class FrostWraith:
                 lo = min(prev_x, self._sweep_x)
                 hi = max(prev_x, self._sweep_x)
                 if lo - 40 <= p.x <= hi + 40:
-                    p.receive_blast(self._sweep_dir * 1100.0, 450.0)
+                    p.hazard_hit(self._sweep_dir * 1100.0, 450.0)
 
             done = ((self._sweep_dir > 0 and self._sweep_x > 1940.0) or
                     (self._sweep_dir < 0 and self._sweep_x < -20.0))

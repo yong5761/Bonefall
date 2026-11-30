@@ -140,6 +140,8 @@ def draw(boss):
     head_y = int(by)
     _draw_head(head_img_path, head_x, head_y,
                math.radians(head_ang), flip_s, crack_flash)
+    if state == FLOAT and getattr(boss, '_in_vuln', False):
+        _draw_weak_ring(head_x, head_y, now_s)
 
     # Hands
     _draw_hands(boss, d, bx, by, sign, flip_s, bob, bob2, fist_sx, fist_sy)
@@ -163,6 +165,19 @@ def _draw_cloak(cx, cy, angle_deg, flip_s):
     img.clip_composite_draw(0, 0, img.w, img.h, ang, flip_s,
                             draw_x, draw_y, img.w, img.h)
     pico2d.SDL_SetTextureColorMod(img.texture, 255, 255, 255)
+
+
+def _draw_weak_ring(x, y, now_s):
+    img = sprite.load('assets/ui_icon_ring.png')
+    pulse = 0.5 + 0.5 * math.sin(now_s * 2.0 * math.pi * 3.0)
+    size = int(300 + 40 * pulse)
+    pico2d.SDL_SetTextureBlendMode(img.texture, pico2d.SDL_BLENDMODE_ADD)
+    pico2d.SDL_SetTextureColorMod(img.texture, 255, 190, 90)
+    pico2d.SDL_SetTextureAlphaMod(img.texture, int(140 + 100 * pulse))
+    img.draw(int(x), int(y), size, size)
+    pico2d.SDL_SetTextureColorMod(img.texture, 255, 255, 255)
+    pico2d.SDL_SetTextureAlphaMod(img.texture, 255)
+    pico2d.SDL_SetTextureBlendMode(img.texture, pico2d.SDL_BLENDMODE_BLEND)
 
 
 def _draw_head(path, bx, by, angle_rad, flip_s, flash):
