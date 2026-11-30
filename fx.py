@@ -313,8 +313,8 @@ def draw_afterimages():
         draw_x = int(x + camera.ox)
         draw_y = int(y + camera.oy - sprite.FOOT_MARGIN * sprite.DRAW_SCALE)
         img.opacify(alpha / 255.0)
-        img.clip_composite_draw(frame_idx * sprite.PLAYER_FRAME, 0,
-                                sprite.PLAYER_FRAME, sprite.PLAYER_FRAME,
+        img.clip_composite_draw(frame_idx * sprite.PLAYER_SRC, 0,
+                                sprite.PLAYER_SRC, sprite.PLAYER_SRC,
                                 0, 'h' if flip else '',
                                 draw_x, draw_y, out_w, out_h)
         img.opacify(1.0)

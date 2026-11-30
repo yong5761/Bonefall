@@ -17,6 +17,7 @@ THROW_SPEED_SRC = 240
 THROW_VY_SRC = 250
 PLANT_FPS = 33
 PLAYER_FRAME = 100
+PLAYER_SRC = 200
 AIR_CONTROL_RATIO = 0.5
 COLLAPSED_DECAY_MULT = 2.0
 WEAK_BREAK_TIME = 1.2
@@ -177,11 +178,12 @@ def load(path):
     return _cache[path]
 
 
-def draw_frame(path, frame, frame_w, frame_h, x, y, flip=False, tint=None, ambient=True):
+def draw_frame(path, frame, frame_w, frame_h, x, y, flip=False, tint=None, ambient=True, scale=None):
     img = load(path)
     left = int(frame * frame_w)
-    out_w = int(frame_w * DRAW_SCALE)
-    out_h = int(frame_h * DRAW_SCALE)
+    s = DRAW_SCALE if scale is None else scale
+    out_w = int(frame_w * s)
+    out_h = int(frame_h * s)
     effective_tint = mul_tint(tint) if ambient else tint
     if effective_tint is not None:
         pico2d.SDL_SetTextureColorMod(img.texture, effective_tint[0], effective_tint[1], effective_tint[2])

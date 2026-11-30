@@ -344,6 +344,7 @@ class Player:
         draw_y = self.y + camera.oy - sprite.FOOT_MARGIN * sprite.DRAW_SCALE
         tint = sprite.FROZEN_TINT if self._freeze_remaining > 0.0 else None
         sprite.draw_frame(
-            path, int(self.frame), sprite.PLAYER_FRAME, sprite.PLAYER_FRAME,
-            self.x + camera.ox, draw_y, self.flip, tint=tint
+            path, int(self.frame), sprite.PLAYER_SRC, sprite.PLAYER_SRC,
+            self.x + camera.ox, draw_y, self.flip, tint=tint,
+            scale=sprite.PLAYER_FRAME * sprite.DRAW_SCALE / sprite.PLAYER_SRC
         )

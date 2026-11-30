@@ -181,7 +181,7 @@ def _draw_card(stage_idx, local_idx, cleared):
     if not (pcx - half < map_left or pcx + half > map_right or
             pcy - half < map_bottom_y or pcy + half > map_top_y):
         sprite.load(sprite.SHEETS['player_idle'][0]).clip_composite_draw(
-            0, 0, sprite.PLAYER_FRAME, sprite.PLAYER_FRAME, 0, '',
+            0, 0, sprite.PLAYER_SRC, sprite.PLAYER_SRC, 0, '',
             int(pcx), int(pcy), spr_sz, spr_sz)
 
     if not is_sel:
