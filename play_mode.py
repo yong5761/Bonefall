@@ -252,8 +252,8 @@ def render():
     fx.draw_slowmo_vignette()
     scenery.draw_fore()
     fx.draw_flash()
-    feedback.draw()
     hud.draw(_stage_idx, _intro_elapsed, _attempt)
+    feedback.draw()
     clear_banner.draw()
     cinematic.draw()
     if transition.active():
