@@ -18,6 +18,8 @@ import lever
 import tile
 import cinematic
 import transition
+import feedback
+import clear_banner
 from player import Player
 
 start_stage = 0
@@ -32,11 +34,17 @@ _attempt = 1
 _prev_load_idx = -1
 _enemies_were_cleared = False
 _had_non_boss_enemies = False
+_stage_time = 0.0
+_total_time = 0.0
 
 
 def _load_stage(idx):
     global _stage_idx, _intro_elapsed, _attempt, _prev_load_idx
-    global _enemies_were_cleared, _had_non_boss_enemies
+    global _enemies_were_cleared, _had_non_boss_enemies, _stage_time
+    _stage_time = 0.0
+    feedback.reset()
+    clear_banner.clear()
+    bomb.reset_thrown()
     _attempt = _attempt + 1 if idx == _prev_load_idx else 1
     _prev_load_idx = idx
     _stage_idx = idx
@@ -102,7 +110,8 @@ def _load_stage(idx):
 
 
 def init():
-    global _player, _prev_ticks, _keys
+    global _player, _prev_ticks, _keys, _total_time
+    _total_time = 0.0
     hud.init()
     _keys = set()
     _prev_ticks = pico2d.SDL_GetTicks()
@@ -125,7 +134,7 @@ def finish():
 
 
 def update():
-    global _prev_ticks, _intro_elapsed, _enemies_were_cleared
+    global _prev_ticks, _intro_elapsed, _enemies_were_cleared, _stage_time, _total_time
     ticks = pico2d.SDL_GetTicks()
     frame_time = min((ticks - _prev_ticks) / 1000.0, 0.05)
     _prev_ticks = ticks
@@ -134,9 +143,13 @@ def update():
         _intro_elapsed += frame_time
 
     if transition.update(frame_time):
-        sound.play('stage_clear')
         save_data.save(_stage_idx + 1)
-        _load_stage((_stage_idx + 1) % stage.STAGE_COUNT)
+        if _stage_idx + 1 >= stage.STAGE_COUNT:
+            import ending_mode
+            ending_mode.total_time = _total_time
+            game_framework.change_mode(ending_mode)
+            return
+        _load_stage(_stage_idx + 1)
         return
 
     if transition.frozen():
@@ -149,9 +162,16 @@ def update():
     wall_lights.update(frame_time)
     hud.update(frame_time)
     cinematic.update(frame_time)
+    feedback.update(frame_time)
+    clear_banner.update(frame_time)
 
-    if cinematic.is_active():
+    if cinematic.is_active() or clear_banner.is_active():
         _keys.clear()
+    if not transition.active() and not clear_banner.is_active():
+        _stage_time += frame_time
+        _total_time += frame_time
+    if clear_banner.done() and not transition.active():
+        transition.begin()
 
     if camera.is_hitstop():
         return
@@ -161,9 +181,9 @@ def update():
     game_world.update(eff_ft)
     tile.update_conveyors(eff_ft)
 
-    if _player.died:
+    if _player.died and not clear_banner.is_active():
         _load_stage(_stage_idx)
-    elif not transition.active():
+    elif not transition.active() and not clear_banner.is_active():
         levers = game_world.get_levers()
         enemies = game_world.get_enemies()
         enemies_cleared = not enemies
@@ -179,7 +199,20 @@ def update():
         else:
             stage_done = enemies_cleared
         if stage_done:
-            transition.begin()
+            _start_clear_banner()
+
+
+def _start_clear_banner():
+    m, s = int(_stage_time) // 60, int(_stage_time) % 60
+    lines = [('시간', f'{m}:{s:02d}'), ('던진 폭탄', f'{bomb.thrown_count()}개')]
+    if stage.has_boss(_stage_idx):
+        title = 'assets/txt_victory.png'
+    else:
+        title = 'assets/txt_clear.png'
+        lines.append(('떨어뜨린 적', f'{feedback.fall_count()}'))
+    sound.play('stage_clear')
+    camera.shake(10, 0.3, 0, 1)
+    clear_banner.start(title, lines)
 
 
 def render():
@@ -219,7 +252,9 @@ def render():
     fx.draw_slowmo_vignette()
     scenery.draw_fore()
     fx.draw_flash()
+    feedback.draw()
     hud.draw(_stage_idx, _intro_elapsed, _attempt)
+    clear_banner.draw()
     cinematic.draw()
     if transition.active():
         transition.capture_end()
@@ -266,7 +301,7 @@ def handle_events():
             elif event.key in (pico2d.SDLK_LSHIFT, pico2d.SDLK_RSHIFT):
                 bomb.toggle_type()
                 sound.play('ui_move')
-            if not cinematic.is_active():
+            if not cinematic.is_active() and not clear_banner.is_active():
                 _player.handle_event(event)
         elif event.type == pico2d.SDL_KEYUP:
             _keys.discard(event.key)

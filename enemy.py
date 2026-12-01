@@ -241,6 +241,9 @@ class Enemy:
         t = min(self._fall_elapsed / FALL_DURATION, 1.0)
         self.frame = t * (fall_frames - 1)
         if self.y < -self.half_h or self._fall_elapsed > 5.0:
+            if self._below_threshold:
+                import feedback
+                feedback.on_enemy_fell(self.x)
             game_world.remove(self)
 
     def _on_ground(self):

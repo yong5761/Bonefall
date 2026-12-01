@@ -15,6 +15,16 @@ LANDED = 1
 _current_type = 0
 _active = None
 _reserved = False
+_thrown = 0
+
+
+def thrown_count():
+    return _thrown
+
+
+def reset_thrown():
+    global _thrown
+    _thrown = 0
 
 
 def get_type():
@@ -47,12 +57,13 @@ def launch(x, y, vx, vy, bomb_type):
 
 
 def throw(x, y, flip):
-    global _active
+    global _active, _thrown
     if _active is None and not _reserved:
         vx = -(sprite.THROW_SPEED_SRC * sprite.DRAW_SCALE) if flip else (sprite.THROW_SPEED_SRC * sprite.DRAW_SCALE)
         vy = sprite.THROW_VY_SRC * sprite.DRAW_SCALE
         b = Bomb(x, y, _current_type, vx, vy)
         _active = b
+        _thrown += 1
         game_world.add(b)
         sound.play('throw')
 
