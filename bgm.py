@@ -16,6 +16,10 @@ _BY_BG = {
     'background_engine_deep.png': 'engine',
 }
 
+_ALIAS = {
+    'title': 'mine',
+}
+
 _cache = {}
 _current = None
 
@@ -36,6 +40,8 @@ def for_stage(bg_name, has_boss):
 
 def play(name):
     global _current
+    if _path(name) is None:
+        name = _ALIAS.get(name, name)
     if name == _current:
         return
     stop()
