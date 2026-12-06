@@ -258,7 +258,7 @@ def render():
     scenery.draw_fore()
     fx.draw_flash()
     hud.draw(_stage_idx, _intro_elapsed, _attempt)
-    boss_bar.draw(cinematic.is_active() or clear_banner.is_active())
+    boss_bar.draw()
     feedback.draw()
     clear_banner.draw()
     cinematic.draw()

@@ -4,6 +4,7 @@ import sprite
 import ui
 import bomb
 import game_world
+import boss_bar
 
 _FONT_PATH = 'assets/fonts/Galmuri11.ttf'
 _INTRO_TIME = 1.6
@@ -161,13 +162,10 @@ def _draw_gauge():
 
 
 def _draw_enemies_panel():
+    if boss_bar.active():
+        return
     sprite.load('assets/ui_panel.png').draw(960, 990)
     color = (0xEC, 0xE8, 0xE1)
-    bosses = [e for e in game_world.get_enemies()
-              if getattr(e, 'IS_BOSS', False) and hasattr(e, '_lives')]
-    if bosses:
-        ui.draw_text_outlined(_hud_font, 960, 990, 'BOSS', (0xFF, 0xC4, 0x3C))
-        return
     left = sum(1 for e in game_world.get_enemies()
                if not (getattr(e, 'IS_BOSS', False) and hasattr(e, '_lives')))
     if 0 < left <= 5:
@@ -212,10 +210,11 @@ def _draw_lever():
     out_w = int(_LEV_SRC_W * scale)
     out_h = int(_LEV_SRC_H * scale)
     img = sprite.load(sprite.SHEETS['lever'][0])
+    lx = 1250 if boss_bar.active() else 1100
     alpha = 150 if game_world.get_enemies() else 255
     pico2d.SDL_SetTextureAlphaMod(img.texture, alpha)
     img.clip_composite_draw(0, 0, _LEV_SRC_W, _LEV_SRC_H, 0, '',
-                            1100, 990, out_w, out_h)
+                            lx, 990, out_w, out_h)
     pico2d.SDL_SetTextureAlphaMod(img.texture, 255)
     if _enemies_cleared:
         light_img = sprite.load('assets/light.png')
@@ -224,7 +223,7 @@ def _draw_lever():
         pico2d.SDL_SetTextureBlendMode(light_img.texture, pico2d.SDL_BLENDMODE_ADD)
         pico2d.SDL_SetTextureColorMod(light_img.texture, 120, 200, 255)
         pico2d.SDL_SetTextureAlphaMod(light_img.texture, pulse)
-        light_img.clip_composite_draw(0, 0, 256, 256, 0, '', 1080, 990, 90, 90)
+        light_img.clip_composite_draw(0, 0, 256, 256, 0, '', lx - 20, 990, 90, 90)
         pico2d.SDL_SetTextureColorMod(light_img.texture, 255, 255, 255)
         pico2d.SDL_SetTextureBlendMode(light_img.texture, pico2d.SDL_BLENDMODE_BLEND)
         pico2d.SDL_SetTextureAlphaMod(light_img.texture, 255)
