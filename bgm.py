@@ -1,9 +1,9 @@
 import os
 import pico2d
+import save_data
 
 _DIR = 'assets/bgm'
 _EXTS = ('.ogg', '.mp3', '.wav')
-_VOLUME = 80
 _FADE_MS = 600
 
 _BY_BG = {
@@ -65,13 +65,17 @@ def play(name):
     if loop is None:
         pico2d.Mix_HaltMusic()
         return
-    pico2d.Mix_VolumeMusic(_VOLUME)
+    apply_volume()
     intro = _load(name + '_intro')
     if intro is not None:
         pico2d.Mix_FadeInMusic(intro.music, 1, _FADE_MS)
         _pending_loop = name
     else:
         pico2d.Mix_FadeInMusic(loop.music, -1, _FADE_MS)
+
+
+def apply_volume():
+    pico2d.Mix_VolumeMusic(int(128 * save_data.get_setting('bgm') / 10))
 
 
 def update():

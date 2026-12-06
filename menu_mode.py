@@ -9,11 +9,13 @@ _items = None
 _items_sel = None
 _sel = 0
 
-_ITEM_COUNT = 4
+_ITEM_COUNT = 5
 _PANEL_CX = 960
 _PANEL_CY = 540
-_PANEL_H = 400
-_ITEM_H = 100
+_PANEL_H = 450
+_ITEM_H = 90
+_SRC_H = 100
+_ITEM_W = 540
 
 
 def init():
@@ -42,9 +44,9 @@ def render():
     top_y = _PANEL_CY + _PANEL_H // 2
     for i in range(_ITEM_COUNT):
         item_y = top_y - _ITEM_H // 2 - i * _ITEM_H
-        src_bottom = _items.h - (i + 1) * _ITEM_H
+        src_bottom = _items.h - (i + 1) * _SRC_H
         sheet = _items_sel if i == _sel else _items
-        sheet.clip_draw(0, src_bottom, sheet.w, _ITEM_H, _PANEL_CX, item_y, 600, _ITEM_H)
+        sheet.clip_draw(0, src_bottom, sheet.w, _SRC_H, _PANEL_CX, item_y, _ITEM_W, _ITEM_H)
     pico2d.update_canvas()
 
 
@@ -94,5 +96,9 @@ def _execute():
         game_framework.push_mode(stage_select_mode)
         return
     elif _sel == 3:
+        import settings_mode
+        game_framework.push_mode(settings_mode)
+        return
+    elif _sel == 4:
         game_framework.quit()
         return

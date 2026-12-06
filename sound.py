@@ -1,7 +1,7 @@
 import pico2d
+import save_data
 
 _cache = {}
-_MASTER = 0.7
 _VOLUME = {
     'jump': 44,
     'land': 40,
@@ -29,6 +29,15 @@ _MIN_GAP = {
 _last = {}
 
 
+def _volume_of(name):
+    return int(_VOLUME.get(name, 56) * save_data.get_setting('sfx') / 10)
+
+
+def apply_volume():
+    for name, wav in _cache.items():
+        wav.set_volume(_volume_of(name))
+
+
 def play(name):
     gap = _MIN_GAP.get(name)
     if gap is not None:
@@ -39,7 +48,7 @@ def play(name):
     wav = _cache.get(name)
     if wav is None:
         wav = pico2d.load_wav('assets/sfx/' + name + '.wav')
-        wav.set_volume(int(_VOLUME.get(name, 56) * _MASTER))
+        wav.set_volume(_volume_of(name))
         _cache[name] = wav
     wav.play()
 
