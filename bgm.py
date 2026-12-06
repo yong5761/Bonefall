@@ -3,7 +3,7 @@ import pico2d
 
 _DIR = 'assets/bgm'
 _EXTS = ('.ogg', '.mp3', '.wav')
-_VOLUME = 48
+_VOLUME = 80
 _FADE_MS = 600
 
 _BY_BG = {

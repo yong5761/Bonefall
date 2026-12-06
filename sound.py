@@ -1,6 +1,7 @@
 import pico2d
 
 _cache = {}
+_MASTER = 0.7
 _VOLUME = {
     'jump': 44,
     'land': 40,
@@ -38,7 +39,7 @@ def play(name):
     wav = _cache.get(name)
     if wav is None:
         wav = pico2d.load_wav('assets/sfx/' + name + '.wav')
-        wav.set_volume(_VOLUME.get(name, 56))
+        wav.set_volume(int(_VOLUME.get(name, 56) * _MASTER))
         _cache[name] = wav
     wav.play()
 
