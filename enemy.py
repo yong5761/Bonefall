@@ -20,8 +20,8 @@ REVIVE_FPS = 12.0
 COLLAPSE_TIME = 2.0
 WARNING_TIME = 0.5
 FALL_DURATION = 0.5
-FALL_SCALE_START = 2.0
-FALL_SCALE_END = 0.6
+FALL_SCALE_START = 1.0
+FALL_SCALE_END = 0.35
 GRAVITY = -2000.0
 
 
@@ -309,11 +309,13 @@ class Enemy:
                 scale = FALL_SCALE_START + (FALL_SCALE_END - FALL_SCALE_START) * tt
                 fw = int(sprite.PLAYER_FRAME * sprite.DRAW_SCALE * scale * self.DRAW_SCALE_MULT)
                 self._tint_on(img, self.BODY_TINT)
+                pico2d.SDL_SetTextureAlphaMod(img.texture, int(255 * (1.0 - 0.8 * tt)))
                 img.clip_composite_draw(
                     int(self.frame) * self.FRAME_SRC, 0,
                     self.FRAME_SRC, self.FRAME_SRC,
                     0, 'h' if self.flip else '',
                     self.x + camera.ox, draw_y, fw, fw)
+                pico2d.SDL_SetTextureAlphaMod(img.texture, 255)
                 self._tint_off(img)
             else:
                 self._tint_on(img, self.BODY_TINT)
