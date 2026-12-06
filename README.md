@@ -13,3 +13,8 @@ Python / pico2d, 1인 개발
 
 - docs/Bonefall_1차발표.pptx
 - docs/Bonefall_기획서.pptx
+
+## 사운드 출처
+
+- 배경음악: Google Flow Music으로 생성
+- 효과음: ElevenLabs Sound Effects로 생성 (elevenlabs.io)
