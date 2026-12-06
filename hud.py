@@ -5,6 +5,7 @@ import ui
 import bomb
 import game_world
 import boss_bar
+import feedback
 
 _FONT_PATH = 'assets/fonts/Galmuri11.ttf'
 _INTRO_TIME = 1.6
@@ -168,12 +169,12 @@ def _draw_enemies_panel():
     color = (0xEC, 0xE8, 0xE1)
     left = sum(1 for e in game_world.get_enemies()
                if not (getattr(e, 'IS_BOSS', False) and hasattr(e, '_lives')))
-    if 0 < left <= 5:
+    n = left + feedback.pending()
+    if 0 < n <= 5:
         skull = sprite.load('assets/ui_skull.png')
-        start = 960 - (left - 1) * 17
         for i in range(left):
-            skull.draw(start + i * 34, 990, 30, 30)
-    elif left > 5:
+            skull.draw(feedback.slot_x(i, n), 990, 30, 30)
+    elif n > 5:
         ui.draw_text_outlined(_hud_font, 960, 990, f'적 {left}', color)
 
 
