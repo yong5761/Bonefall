@@ -1,29 +1,23 @@
 import math
+import random
 import pico2d
 import sprite
-import camera
+import game_world
 
-COMBO_WINDOW = 1.2
-POP_TIME = 1.1
+FLY_TIME = 0.65
+FLASH_TIME = 0.3
+_START_Y = 70.0
+_HUD_Y = 990.0
 
-_IMAGES = {
-    1: 'assets/txt_out.png',
-    2: 'assets/txt_double.png',
-    3: 'assets/txt_triple.png',
-    4: 'assets/txt_multi.png',
-}
-
-_pops = []
-_combo = 0
-_since_last = 99.0
+_fliers = []
+_flashes = []
 _falls = 0
 
 
 def reset():
-    global _combo, _since_last, _falls
-    _pops.clear()
-    _combo = 0
-    _since_last = 99.0
+    global _falls
+    _fliers.clear()
+    _flashes.clear()
     _falls = 0
 
 
@@ -31,48 +25,59 @@ def fall_count():
     return _falls
 
 
+def _slot_x():
+    left = sum(1 for e in game_world.get_enemies()
+               if not (getattr(e, 'IS_BOSS', False) and hasattr(e, '_lives')))
+    if left > 5 or left <= 0:
+        return 960.0
+    return 960.0 + (left - 1) * 17
+
+
 def on_enemy_fell(x):
-    global _combo, _since_last, _falls
+    global _falls
     _falls += 1
-    if _since_last <= COMBO_WINDOW:
-        _combo += 1
-    else:
-        _combo = 1
-    _since_last = 0.0
-    if _combo >= 2:
-        _pops[:] = [p for p in _pops if p['combo'] < 2]
-        camera.shake(6 + 3 * min(_combo, 4), 0.25, 0, 1)
-    px = max(240.0, min(1680.0, float(x)))
-    _pops.append({'path': _IMAGES[min(_combo, 4)], 'x': px, 'y': 300.0 if _combo < 2 else 640.0,
-                  't': 0.0, 'combo': _combo})
+    sx = max(60.0, min(1860.0, float(x)))
+    _fliers.append({'sx': sx, 'tx': _slot_x(), 't': -0.08 * len(_fliers),
+                    'spin': random.choice((-540.0, 540.0))})
 
 
 def update(frame_time):
-    global _since_last
-    _since_last += frame_time
-    for p in _pops:
-        p['t'] += frame_time
-    _pops[:] = [p for p in _pops if p['t'] < POP_TIME]
+    for f in _fliers:
+        f['t'] += frame_time
+        if f['t'] >= FLY_TIME:
+            _flashes.append({'x': f['tx'], 't': 0.0})
+    _fliers[:] = [f for f in _fliers if f['t'] < FLY_TIME]
+    for fl in _flashes:
+        fl['t'] += frame_time
+    _flashes[:] = [fl for fl in _flashes if fl['t'] < FLASH_TIME]
 
 
-def _punch(t):
-    if t < 0.12:
-        k = t / 0.12
-        return 1.7 - 0.85 * k
-    if t < 0.22:
-        k = (t - 0.12) / 0.1
-        return 0.85 + 0.15 * k
-    return 1.0
+def _ease(k):
+    return 1.0 - (1.0 - k) ** 3
 
 
 def draw():
-    for p in _pops:
-        img = sprite.load(p['path'])
-        t = p['t']
-        s = _punch(t)
-        alpha = 255 if t < POP_TIME - 0.3 else int(255 * (POP_TIME - t) / 0.3)
-        y = p['y'] + 50.0 * min(t / POP_TIME, 1.0)
-        wob = math.radians(4.0 * math.sin(t * 30.0) * max(0.0, 1.0 - t / 0.3)) if p['combo'] >= 2 else 0.0
-        pico2d.SDL_SetTextureAlphaMod(img.texture, max(0, alpha))
-        img.composite_draw(wob, '', int(p['x'] + camera.ox), int(y + camera.oy), int(img.w * s), int(img.h * s))
-        pico2d.SDL_SetTextureAlphaMod(img.texture, 255)
+    skull = sprite.load('assets/ui_skull.png')
+    for f in _fliers:
+        if f['t'] < 0.0:
+            continue
+        k = min(1.0, f['t'] / FLY_TIME)
+        e = _ease(k)
+        x = f['sx'] + (f['tx'] - f['sx']) * e
+        y = _START_Y + (_HUD_Y - _START_Y) * e + 260.0 * math.sin(math.pi * k)
+        size = int(56 + (34 - 56) * k)
+        rot = math.radians(f['spin'] * (1.0 - e))
+        skull.composite_draw(rot, '', x, y, size, size)
+    if not _flashes:
+        return
+    light = sprite.load('assets/light.png')
+    pico2d.SDL_SetTextureBlendMode(light.texture, pico2d.SDL_BLENDMODE_ADD)
+    pico2d.SDL_SetTextureColorMod(light.texture, 255, 190, 90)
+    for fl in _flashes:
+        k = fl['t'] / FLASH_TIME
+        pico2d.SDL_SetTextureAlphaMod(light.texture, int(230 * (1.0 - k)))
+        s = int(60 + 80 * k)
+        light.clip_composite_draw(0, 0, 256, 256, 0, '', fl['x'], _HUD_Y, s, s)
+    pico2d.SDL_SetTextureColorMod(light.texture, 255, 255, 255)
+    pico2d.SDL_SetTextureAlphaMod(light.texture, 255)
+    pico2d.SDL_SetTextureBlendMode(light.texture, pico2d.SDL_BLENDMODE_BLEND)
