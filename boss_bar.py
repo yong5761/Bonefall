@@ -4,6 +4,7 @@ import ui
 import game_world
 import cinematic
 import math
+import sound
 
 _FONT_PATH = 'assets/fonts/Galmuri11.ttf'
 _W = 440
@@ -58,10 +59,12 @@ def update(frame_time):
             _flash_t = 0.0
             _flash_idx = 0
             _prev_lives = 0
+            sound.play('boss_hit')
         return
     if _prev_lives is not None and b._lives < _prev_lives:
         _flash_t = 0.0
         _flash_idx = b._lives
+        sound.play('boss_hit')
     _prev_lives = b._lives
 
 

@@ -4,6 +4,7 @@ import pico2d
 import sprite
 import game_world
 import camera
+import sound
 
 SHAKE_TIME = 0.45
 SHARD_TIME = 0.7
@@ -70,6 +71,7 @@ def _burst(x):
                         'sw': 12, 'size': random.choice((7, 9, 11)), 't': 0.0})
     _flashes.append({'x': x, 't': 0.0})
     camera.shake(4, 0.12, 0, 1)
+    sound.play('skull_pop')
 
 
 def update(frame_time):

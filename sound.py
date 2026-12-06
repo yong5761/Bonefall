@@ -2,13 +2,19 @@ import pico2d
 
 _cache = {}
 _VOLUME = {
-    'jump': 40,
-    'land': 48,
-    'throw': 40,
-    'explosion_push': 80,
-    'explosion_pull': 80,
-    'bone_collapse': 56,
-    'stage_clear': 72,
+    'jump': 44,
+    'land': 40,
+    'throw': 36,
+    'explosion_push': 96,
+    'explosion_pull': 90,
+    'bone_collapse': 70,
+    'skull_pop': 72,
+    'boss_hit': 110,
+    'ice_freeze': 72,
+    'ice_break': 64,
+    'lever_pull': 64,
+    'lever_ready': 56,
+    'stage_clear': 80,
     'ui_move': 40,
     'ui_select': 56,
 }
@@ -17,6 +23,7 @@ _VOLUME = {
 _MIN_GAP = {
     'land': 0.12,
     'bone_collapse': 0.05,
+    'skull_pop': 0.05,
 }
 _last = {}
 
