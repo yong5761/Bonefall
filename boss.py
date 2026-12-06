@@ -316,6 +316,13 @@ class Boss(Enemy):
                     self._charge_hit = True
                     break
 
+    def _settle_on(self, tile):
+        sup = self.half_w * SUPPORT_RATIO
+        lo = tile.left_x - sup + 6
+        hi = tile.right_x + sup - 6
+        if lo <= hi:
+            self.x = max(lo, min(hi, self.x))
+
     def _ground_at_x(self, x):
         feet_y = self.y - self.half_h
         for tile in game_world.get_tiles():
@@ -343,6 +350,7 @@ class Boss(Enemy):
                 if prev_feet >= tile.surface_y and curr_feet <= tile.surface_y:
                     self.y    = tile.surface_y + self.half_h
                     self.vy   = 0.0
+                    self._settle_on(tile)
                     self._slam_land(tile.surface_y)
                     return
 
@@ -412,6 +420,7 @@ class Boss(Enemy):
             if prev_feet >= tile.surface_y and curr_feet <= tile.surface_y:
                 self.y          = tile.surface_y + self.half_h
                 self._drop_vy   = 0.0
+                self._settle_on(tile)
                 self._drop_land(tile.surface_y)
                 return
 
@@ -532,6 +541,7 @@ class Boss(Enemy):
                     self.y         = tile.surface_y + self.half_h
                     self.vy        = 0.0
                     self._leap_vx  = 0.0
+                    self._settle_on(tile)
                     self._slam_land(tile.surface_y)
                     return
         if self.y < self._fade_threshold_y:
