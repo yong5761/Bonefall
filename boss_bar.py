@@ -36,7 +36,7 @@ def set_title(title):
 
 
 def active():
-    return _boss() is not None and bool(_title)
+    return bool(_title) and (_boss() is not None or _prev_lives is not None)
 
 
 def _boss():
@@ -54,6 +54,10 @@ def update(frame_time):
         _appear_t += frame_time
     b = _boss()
     if b is None:
+        if _prev_lives:
+            _flash_t = 0.0
+            _flash_idx = 0
+            _prev_lives = 0
         return
     if _prev_lives is not None and b._lives < _prev_lives:
         _flash_t = 0.0
@@ -79,7 +83,7 @@ def _slice3(path, cx, cy, w, cap):
 def draw():
     global _font
     b = _boss()
-    if b is None or not _title:
+    if not active():
         return
     if _font is None:
         _font = pico2d.load_font(_FONT_PATH, 26)
@@ -99,7 +103,7 @@ def draw():
     skull.composite_draw(0, 'h', cx + _W // 2 - 41, py, 30, 30)
     ui.draw_text_outlined(_font, cx, py, _title, (0xFF, 0xC4, 0x3C))
     total = sprite.BOSS_LIVES
-    lives = max(0, b._lives)
+    lives = max(0, b._lives) if b is not None else 0
     ix0 = cx - _W // 2 + _GAUGE_CAP
     ix1 = cx + _W // 2 - _GAUGE_CAP
     seg = (ix1 - ix0 - (total - 1) * _SEG_GAP) / total
