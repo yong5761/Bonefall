@@ -24,6 +24,8 @@ _STATE_SHEET = {
     PLANT: 'player_plant',
 }
 
+LAND_SOUND_VY = 220.0
+
 
 class Player:
     def __init__(self, x, y):
@@ -213,7 +215,7 @@ class Player:
                     continue
                 if prev_feet >= tile.surface_y and curr_feet <= tile.surface_y:
                     self.y = tile.surface_y + HALF_H
-                    if self.vy < 0:
+                    if self.vy < -LAND_SOUND_VY:
                         sound.play('land')
                     self.vy = 0.0
                     landed = True
@@ -331,7 +333,7 @@ class Player:
                 continue
             if prev_feet > tile.surface_y and curr_feet <= tile.surface_y:
                 self.y = tile.surface_y + HALF_H
-                if self.vy < 0:
+                if self.vy < -LAND_SOUND_VY:
                     sound.play('land')
                 self.vy = 0.0
                 self.frame = 0.0

@@ -14,7 +14,20 @@ _VOLUME = {
 }
 
 
+_MIN_GAP = {
+    'land': 0.12,
+    'bone_collapse': 0.05,
+}
+_last = {}
+
+
 def play(name):
+    gap = _MIN_GAP.get(name)
+    if gap is not None:
+        now = pico2d.get_time()
+        if now - _last.get(name, -99.0) < gap:
+            return
+        _last[name] = now
     wav = _cache.get(name)
     if wav is None:
         wav = pico2d.load_wav('assets/sfx/' + name + '.wav')
