@@ -141,6 +141,7 @@ def update():
     global _prev_ticks, _intro_elapsed, _enemies_were_cleared, _stage_time, _total_time
     ticks = pico2d.SDL_GetTicks()
     frame_time = min((ticks - _prev_ticks) / 1000.0, 0.05)
+    bgm.update()
     _prev_ticks = ticks
 
     if _intro_elapsed < _INTRO_TIME:
