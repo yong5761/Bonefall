@@ -290,6 +290,10 @@ def handle_events():
                 transition.reset()
                 game_framework.change_mode(menu_mode)
                 return
+            elif event.key == pico2d.SDLK_r and not clear_banner.is_active():
+                transition.reset()
+                _load_stage(_stage_idx)
+                return
             elif event.key == pico2d.SDLK_f:
                 camera.shake(14, 0.35, 1.0, 0.0)
             elif pico2d.SDLK_1 <= event.key <= pico2d.SDLK_9:
