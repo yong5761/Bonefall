@@ -22,6 +22,8 @@ def init():
     _items = pico2d.load_image('assets/menu_items.png')
     _items_sel = pico2d.load_image('assets/menu_items_sel.png')
     _sel = 0
+    import bgm
+    bgm.play('title')
 
 
 def finish():

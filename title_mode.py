@@ -18,6 +18,8 @@ def init():
     _logo = pico2d.load_image('assets/bonefall_logo.png')
     _font_press = pico2d.load_font(_FONT_PATH, 33)
     _start_time = pico2d.get_time()
+    import bgm
+    bgm.play('title')
 
 
 def finish():

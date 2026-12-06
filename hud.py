@@ -166,21 +166,7 @@ def _draw_enemies_panel():
     bosses = [e for e in game_world.get_enemies()
               if getattr(e, 'IS_BOSS', False) and hasattr(e, '_lives')]
     if bosses:
-        boss = bosses[0]
-        lives = boss._lives
-        total = sprite.BOSS_LIVES
-        skull = sprite.load('assets/ui_skull.png')
-        start = 960 - (total - 1) * 17
-        for i in range(total):
-            if i < lives:
-                pico2d.SDL_SetTextureColorMod(skull.texture, 220, 130, 120)
-                pico2d.SDL_SetTextureAlphaMod(skull.texture, 255)
-            else:
-                pico2d.SDL_SetTextureColorMod(skull.texture, 90, 70, 65)
-                pico2d.SDL_SetTextureAlphaMod(skull.texture, 160)
-            skull.draw(start + i * 34, 990, 30, 30)
-        pico2d.SDL_SetTextureColorMod(skull.texture, 255, 255, 255)
-        pico2d.SDL_SetTextureAlphaMod(skull.texture, 255)
+        ui.draw_text_outlined(_hud_font, 960, 990, 'BOSS', (0xFF, 0xC4, 0x3C))
         return
     left = sum(1 for e in game_world.get_enemies()
                if not (getattr(e, 'IS_BOSS', False) and hasattr(e, '_lives')))

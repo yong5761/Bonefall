@@ -37,6 +37,8 @@ def init():
     _font_hint = pico2d.load_font(_FONT_PATH, 22)
     _sel = 0
     _stage_data = [stage.get_stage_data(i) for i in range(stage.STAGE_COUNT)]
+    import bgm
+    bgm.play('title')
 
 
 def finish():

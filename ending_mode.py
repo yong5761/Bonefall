@@ -22,6 +22,8 @@ def init():
     _font = pico2d.load_font(_FONT_PATH, 40)
     _font_small = pico2d.load_font(_FONT_PATH, 30)
     _start = pico2d.get_time()
+    import bgm
+    bgm.play('title')
 
 
 def finish():

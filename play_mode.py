@@ -20,6 +20,8 @@ import cinematic
 import transition
 import feedback
 import clear_banner
+import boss_bar
+import bgm
 from player import Player
 
 start_stage = 0
@@ -101,6 +103,8 @@ def _load_stage(idx):
     _player.frame = 0.0
     _player._control_vx = 0.0
     _player.died = False
+    boss_bar.set_title(stage.get_boss_title(idx))
+    bgm.play(bgm.for_stage(stage.get_bg_name(idx), stage.has_boss(idx)))
     if stage.has_boss(idx):
         cinematic.start_letterbox(2.2, stage.get_boss_title(idx))
         camera.shake(18, 0.6, 0, 1)
@@ -163,6 +167,7 @@ def update():
     hud.update(frame_time)
     cinematic.update(frame_time)
     feedback.update(frame_time)
+    boss_bar.update(frame_time)
     clear_banner.update(frame_time)
 
     if cinematic.is_active() or clear_banner.is_active():
@@ -253,6 +258,7 @@ def render():
     scenery.draw_fore()
     fx.draw_flash()
     hud.draw(_stage_idx, _intro_elapsed, _attempt)
+    boss_bar.draw(cinematic.is_active() or clear_banner.is_active())
     feedback.draw()
     clear_banner.draw()
     cinematic.draw()
