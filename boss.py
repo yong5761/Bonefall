@@ -5,7 +5,7 @@ import sprite
 import camera
 import game_world
 import sound
-from enemy import (Enemy, WALK, COLLAPSE, FALL,
+from enemy import (Enemy, SUPPORT_RATIO, WALK, COLLAPSE, FALL,
                    ENEMY_WALK_SPEED, GRAVITY,
                    FALL_DURATION, COLLAPSE_FPS)
 
@@ -446,10 +446,11 @@ class Boss(Enemy):
         self.y  += self.vy * frame_time
         prev_feet = prev_y - self.half_h
         curr_feet = self.y  - self.half_h
+        sup = self.half_w * SUPPORT_RATIO
         for tile in game_world.get_tiles():
-            if self.x + self.half_w <= tile.left_x:
+            if self.x + sup <= tile.left_x:
                 continue
-            if self.x - self.half_w >= tile.right_x:
+            if self.x - sup >= tile.right_x:
                 continue
             if prev_feet >= tile.surface_y and curr_feet <= tile.surface_y:
                 self.y               = tile.surface_y + self.half_h
