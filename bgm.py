@@ -34,7 +34,7 @@ def _path(name):
 
 def for_stage(bg_name, has_boss):
     if has_boss:
-        return 'boss'
+        return 'boss_wraith' if 'wraith' in bg_name else 'boss_raptor'
     return _BY_BG.get(bg_name, 'mine')
 
 
