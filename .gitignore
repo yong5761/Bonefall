@@ -4,3 +4,6 @@ __pycache__/
 save.json
 Claude outputs/
 *.bak
+
+assets_src/bgm_raw/
+assets_src/sfx_raw/
