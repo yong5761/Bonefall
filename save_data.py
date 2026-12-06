@@ -1,7 +1,7 @@
 import json
 
 _SAVE_PATH = 'save.json'
-_DEFAULTS = {'bgm': 6, 'sfx': 7}
+_DEFAULTS = {'bgm': 6, 'sfx': 4}
 _cleared = 0
 _settings = dict(_DEFAULTS)
 

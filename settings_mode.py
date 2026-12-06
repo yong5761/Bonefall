@@ -19,22 +19,25 @@ _WHITE = (0xEC, 0xE8, 0xE1)
 _DIM = (0x94, 0xA5, 0xB4)
 
 _bg = None
+_title = None
 _font = None
 _font_hint = None
 _sel = 0
 
 
 def init():
-    global _bg, _font, _font_hint, _sel
+    global _bg, _font, _font_hint, _sel, _title
     _bg = pico2d.load_image('assets/menu_bg.png')
+    _title = pico2d.load_image('assets/menu_items.png')
     _font = pico2d.load_font(_FONT_PATH, 36)
     _font_hint = pico2d.load_font(_FONT_PATH, 22)
     _sel = 0
 
 
 def finish():
-    global _bg, _font, _font_hint
+    global _bg, _font, _font_hint, _title
     _bg = None
+    _title = None
     _font = None
     _font_hint = None
 
@@ -77,7 +80,7 @@ def _draw_row(i, key, label, y):
 
 def render():
     _bg.draw(960, 540)
-    ui.draw_text_outlined(_font, 960, 720, 'SETTINGS', _WHITE)
+    _title.clip_draw(0, _title.h - 400, _title.w, 100, 960, 720, 600, 100)
     for i, (key, label) in enumerate(_ROWS):
         _draw_row(i, key, label, _ROW_YS[i])
     ui.draw_text_outlined(_font_hint, 960, 340,
