@@ -82,6 +82,7 @@ def handle_events():
                 sound.play('ui_select')
                 import play_mode
                 play_mode.start_stage = _sel
+                play_mode.carry_time = False
                 game_framework.change_mode(play_mode)
                 return
 

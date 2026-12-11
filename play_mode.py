@@ -38,6 +38,7 @@ _enemies_were_cleared = False
 _had_non_boss_enemies = False
 _stage_time = 0.0
 _total_time = 0.0
+carry_time = False
 
 
 def _load_stage(idx):
@@ -115,7 +116,7 @@ def _load_stage(idx):
 
 def init():
     global _player, _prev_ticks, _keys, _total_time
-    _total_time = 0.0
+    _total_time = save_data.load_play_time() if carry_time else 0.0
     hud.init()
     _keys = set()
     _prev_ticks = pico2d.SDL_GetTicks()
@@ -140,7 +141,9 @@ def finish():
 def update():
     global _prev_ticks, _intro_elapsed, _enemies_were_cleared, _stage_time, _total_time
     ticks = pico2d.SDL_GetTicks()
-    frame_time = min((ticks - _prev_ticks) / 1000.0, 0.05)
+    raw_time = (ticks - _prev_ticks) / 1000.0
+    frame_time = min(raw_time, 0.05)
+    clock_time = min(raw_time, 0.25)
     bgm.update()
     _prev_ticks = ticks
 
@@ -149,6 +152,8 @@ def update():
 
     if transition.update(frame_time):
         save_data.save(_stage_idx + 1)
+        if carry_time:
+            save_data.save_play_time(_total_time)
         if _stage_idx + 1 >= stage.STAGE_COUNT:
             import ending_mode
             ending_mode.total_time = _total_time
@@ -174,8 +179,8 @@ def update():
     if cinematic.is_active() or clear_banner.is_active():
         _keys.clear()
     if not transition.active() and not clear_banner.is_active():
-        _stage_time += frame_time
-        _total_time += frame_time
+        _stage_time += clock_time
+        _total_time += clock_time
     if clear_banner.done() and not transition.active():
         transition.begin()
 

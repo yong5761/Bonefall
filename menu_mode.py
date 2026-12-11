@@ -85,10 +85,13 @@ def _execute():
     import play_mode
     if _sel == 0:
         play_mode.start_stage = 0
+        play_mode.carry_time = True
+        save_data.save_play_time(0.0)
         game_framework.change_mode(play_mode)
         return
     elif _sel == 1:
         play_mode.start_stage = min(save_data.load(), stage.STAGE_COUNT - 1)
+        play_mode.carry_time = True
         game_framework.change_mode(play_mode)
         return
     elif _sel == 2:
