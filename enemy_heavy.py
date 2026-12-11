@@ -3,6 +3,7 @@ import pico2d
 import sprite
 import camera
 import sound
+import heavy_hint
 from enemy import Enemy, ENEMY_WALK_SPEED, COLLAPSE, FALL, FROZEN, WALK
 
 STAGGER = 4
@@ -89,5 +90,8 @@ class HeavyEnemy(Enemy):
                 0, 'h' if self.flip else '',
                 int(self.x + camera.ox + shake_x), int(draw_y), out, out)
             pico2d.SDL_SetTextureColorMod(img.texture, 255, 255, 255)
+            remaining = max(0.0, 1.0 - self._stagger_elapsed / sprite.HEAVY_STAGGER_TIME)
+            heavy_hint.draw(int(self.x + camera.ox), self.y + camera.oy + self.half_h,
+                            remaining, self._stagger_elapsed)
         else:
             super().draw()
